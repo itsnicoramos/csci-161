@@ -1,5 +1,7 @@
 # CSCI 161 Computer Science II Labs
 
+Live showcase: https://itsnicoramos.github.io/csci-161/
+
 This repository contains a sequence of C++ lab projects completed for CSCI 161. The work progresses from file-based programs and fixed arrays to custom dynamic arrays, linked lists, class-based abstractions, and binary search trees.
 
 The code is intentionally written around core language features and hand-built data structures rather than STL containers. As a result, the repository is a compact record of pointer work, recursive algorithms, object-oriented design, and command-line program structure.
