@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/nikkoramos/Desktop/csci 161 /Bonus lab /testbx.manual'
+relocations:     []
+...

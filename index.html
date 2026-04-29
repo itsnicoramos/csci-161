@@ -1,0 +1,5034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSCI 161: Labs</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #ffffff;
+      --surface: #f8f9fa;
+      --card:    #f1f3f5;
+      --border:  #dee2e6;
+      --accent:  #4a6cf7;
+      --text:    #1a1a2e;
+      --muted:   #6c757d;
+      --code-bg: #f4f6f8;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    header a {
+      text-decoration: none;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid rgba(108,142,245,0.3);
+      padding: 0.3rem 0.85rem;
+      border-radius: 6px;
+    }
+
+    header a:hover {
+      background: rgba(108,142,245,0.1);
+    }
+
+    /* ── LAB NAVBAR ── */
+    nav {
+      position: sticky;
+      top: 56px;
+      z-index: 99;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.85rem 1.1rem;
+      white-space: nowrap;
+    }
+
+    nav button:hover {
+      color: var(--text);
+    }
+
+    nav button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .lab-section { display: none; }
+    .lab-section.active { display: block; }
+
+    .lab-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .grade-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      border: 1px solid;
+    }
+
+    .grade-pill.pass {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #15803d;
+    }
+
+    .grade-pill.warn {
+      background: #fef9c3;
+      border-color: #fde047;
+      color: #a16207;
+    }
+
+    .lab-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 680px;
+      margin-bottom: 1.75rem;
+      line-height: 1.6;
+    }
+
+    .lab-meta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+
+    .meta-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.7rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ── FILE TABS ── */
+    .file-tabs {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .file-tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.78rem;
+      padding: 0.3rem 0.7rem;
+    }
+
+    .file-tab:hover { color: var(--text); }
+
+    .file-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(108,142,245,0.06);
+    }
+
+    /* ── CODE PANE ── */
+    .file-pane { display: none; }
+    .file-pane.active { display: block; }
+
+    .code-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      padding: 0.55rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .code-filename {
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .code-actions {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .btn-copy, .btn-dl {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.72rem;
+      padding: 0.2rem 0.6rem;
+    }
+
+    .btn-copy:hover, .btn-dl:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    .btn-copy.copied {
+      color: #34d399;
+      border-color: #34d399;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 0 0 8px 8px;
+      overflow-x: auto;
+      padding: 1.25rem 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    pre code {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: #2d3748;
+      white-space: pre;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      nav button { padding: 0.75rem 0.7rem; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">CSCI <span>161</span>: Computer Science II</div>
+  <a href="https://itsnico.dev" target="_blank" rel="noopener">itsnico.dev</a>
+</header>
+
+<nav id="lab-nav">
+  <button class="active" data-lab="o">Overview</button>
+  <button data-lab="1">Lab 1</button>
+  <button data-lab="2">Lab 2</button>
+  <button data-lab="3">Lab 3</button>
+  <button data-lab="4">Lab 4</button>
+  <button data-lab="5">Lab 5</button>
+  <button data-lab="b">Bonus Lab</button>
+</nav>
+
+<main>
+
+  <!-- ── OVERVIEW ── -->
+  <section class="lab-section active" id="lab-o">
+    <h2 class="lab-title">CSCI 161: Computer Science II</h2>
+    <p class="lab-desc">
+      A sequence of C++ lab projects completed for CSCI 161. The work progresses from
+      file-based programs and fixed arrays to custom dynamic arrays, linked lists,
+      class-based abstractions, and binary search trees. The code is written around core
+      language features and hand-built data structures rather than STL containers.
+    </p>
+
+    <table style="width:100%;border-collapse:collapse;font-size:0.875rem;margin-bottom:2rem;">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border);">
+          <th style="text-align:left;padding:0.5rem 1rem 0.5rem 0;color:var(--muted);font-weight:600;width:110px;">Lab</th>
+          <th style="text-align:left;padding:0.5rem 1rem 0.5rem 0;color:var(--muted);font-weight:600;">Topic</th>
+          <th style="text-align:left;padding:0.5rem 0;color:var(--muted);font-weight:600;">Key Concept</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.55rem 1rem 0.55rem 0;color:var(--accent);font-weight:600;">Lab 1</td>
+          <td style="padding:0.55rem 1rem 0.55rem 0;">Item Ranking Program</td>
+          <td style="padding:0.55rem 0;color:var(--muted);">Fixed-size arrays, file I/O, Elo formula</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.55rem 1rem 0.55rem 0;color:var(--accent);font-weight:600;">Lab 2</td>
+          <td style="padding:0.55rem 1rem 0.55rem 0;">Dynamic Ranking System</td>
+          <td style="padding:0.55rem 0;color:var(--muted);">Dynamic arrays, new[]/delete[], recursive quicksort</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.55rem 1rem 0.55rem 0;color:var(--accent);font-weight:600;">Lab 3</td>
+          <td style="padding:0.55rem 1rem 0.55rem 0;">Linked List Ranking</td>
+          <td style="padding:0.55rem 0;color:var(--muted);">Doubly linked list, recursive merge sort</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.55rem 1rem 0.55rem 0;color:var(--accent);font-weight:600;">Lab 4</td>
+          <td style="padding:0.55rem 1rem 0.55rem 0;">Bug Report List</td>
+          <td style="padding:0.55rem 0;color:var(--muted);">Class design, sorted insert, deep copy, destructor</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.55rem 1rem 0.55rem 0;color:var(--accent);font-weight:600;">Lab 5</td>
+          <td style="padding:0.55rem 1rem 0.55rem 0;">Bug Report Tree</td>
+          <td style="padding:0.55rem 0;color:var(--muted);">Binary search tree, recursive operations, OOP inheritance</td>
+        </tr>
+        <tr>
+          <td style="padding:0.55rem 1rem 0.55rem 0;color:var(--accent);font-weight:600;">Bonus</td>
+          <td style="padding:0.55rem 1rem 0.55rem 0;">Bug Tree Enhancements</td>
+          <td style="padding:0.55rem 0;color:var(--muted);">BST deletion, operator=, pre-order deep copy</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">What this repository demonstrates</p>
+    <ul style="font-size:0.875rem;color:var(--muted);padding-left:1.25rem;line-height:2;margin-bottom:2rem;">
+      <li>Command-line C++ programs with file input and output</li>
+      <li>Fixed arrays and manually managed dynamic arrays</li>
+      <li>Recursive quicksort and merge sort</li>
+      <li>Doubly linked lists and binary search trees</li>
+      <li>Class-based program organization and copy control</li>
+      <li>Test drivers for structural validation</li>
+    </ul>
+
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.6rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Build</p>
+    <p style="font-size:0.875rem;color:var(--muted);">Each lab is self-contained. Build from inside its folder:</p>
+    <div class="code-header" style="margin-top:0.6rem;">
+      <span class="code-filename">terminal</span>
+    </div>
+    <pre style="border-radius:0 0 8px 8px;margin-bottom:0;"><code style="color:#2d3748;">cd Lab4
+make
+./lab4x</code></pre>
+  </section>
+
+  <!-- ── LAB 1 ── -->
+  <section class="lab-section" id="lab-1">
+    <h2 class="lab-title">Lab 1: Item Ranking Program <span class="grade-pill warn">69.44% · 12.5/18</span></h2>
+    <p class="lab-desc">
+      A file-driven ranking system. Reads items from disk, runs one head-to-head matchup between
+      two randomly chosen items, updates scores with an Elo-style formula, and writes the results
+      back to the same file. Uses a fixed-size array with a hard cap of 50 items.
+    </p>
+    <div class="lab-meta">
+      <span class="meta-pill">Fixed Arrays</span>
+      <span class="meta-pill">File I/O</span>
+      <span class="meta-pill">Elo Formula</span>
+      <span class="meta-pill">Build: make all</span>
+      <span class="meta-pill">Run: ./lab1x</span>
+    </div>
+    <div class="file-tabs" data-group="1">
+      <button class="file-tab active" data-file="1-lab1cpp">lab1.cpp</button>
+      <button class="file-tab" data-file="1-lab1h">lab1.h</button>
+      <button class="file-tab" data-file="1-rankingcpp">ranking.cpp</button>
+      <button class="file-tab" data-file="1-rankingh">ranking.h</button>
+      <button class="file-tab" data-file="1-test1cpp">test1.cpp</button>
+      <button class="file-tab" data-file="1-test1h">test1.h</button>
+      <button class="file-tab" data-file="1-makefile">makefile</button>
+    </div>
+    <div class="file-pane active" id="fp-1-lab1cpp">
+      <div class="code-header">
+        <span class="code-filename">lab1.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('1-lab1cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('1-lab1cpp', 'lab1.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="1-lab1cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-1-lab1h">
+      <div class="code-header">
+        <span class="code-filename">lab1.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('1-lab1h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('1-lab1h', 'lab1.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="1-lab1h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-1-rankingcpp">
+      <div class="code-header">
+        <span class="code-filename">ranking.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('1-rankingcpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('1-rankingcpp', 'ranking.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="1-rankingcpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-1-rankingh">
+      <div class="code-header">
+        <span class="code-filename">ranking.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('1-rankingh', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('1-rankingh', 'ranking.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="1-rankingh"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-1-test1cpp">
+      <div class="code-header">
+        <span class="code-filename">test1.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('1-test1cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('1-test1cpp', 'test1.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="1-test1cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-1-test1h">
+      <div class="code-header">
+        <span class="code-filename">test1.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('1-test1h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('1-test1h', 'test1.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="1-test1h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-1-makefile">
+      <div class="code-header">
+        <span class="code-filename">makefile</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('1-makefile', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('1-makefile', 'makefile')">Download</button>
+        </div>
+      </div>
+      <pre><code id="1-makefile"></code></pre>
+    </div>
+  </section>
+
+  <!-- ── LAB 2 ── -->
+  <section class="lab-section" id="lab-2">
+    <h2 class="lab-title">Lab 2: Dynamic Ranking System <span class="grade-pill pass">91.67% · 16.5/18</span></h2>
+    <p class="lab-desc">
+      Replaces the fixed array with a manually managed dynamic array that starts at capacity 10
+      and doubles when full. Sorting is handled by a hand-built recursive quicksort with a
+      separate partition function. No std::vector.
+    </p>
+    <div class="lab-meta">
+      <span class="meta-pill">Dynamic Arrays</span>
+      <span class="meta-pill">new[] / delete[]</span>
+      <span class="meta-pill">Recursive Quicksort</span>
+      <span class="meta-pill">Build: make</span>
+      <span class="meta-pill">Run: ./lab2x &lt;file&gt;</span>
+    </div>
+    <div class="file-tabs" data-group="2">
+      <button class="file-tab active" data-file="2-lab2cpp">lab2.cpp</button>
+      <button class="file-tab" data-file="2-lab2h">lab2.h</button>
+      <button class="file-tab" data-file="2-rankingcpp">ranking.cpp</button>
+      <button class="file-tab" data-file="2-rankingh">ranking.h</button>
+      <button class="file-tab" data-file="2-test2cpp">test2.cpp</button>
+      <button class="file-tab" data-file="2-test2h">test2.h</button>
+      <button class="file-tab" data-file="2-makefile">makefile</button>
+    </div>
+    <div class="file-pane active" id="fp-2-lab2cpp">
+      <div class="code-header">
+        <span class="code-filename">lab2.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('2-lab2cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('2-lab2cpp', 'lab2.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="2-lab2cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-2-lab2h">
+      <div class="code-header">
+        <span class="code-filename">lab2.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('2-lab2h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('2-lab2h', 'lab2.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="2-lab2h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-2-rankingcpp">
+      <div class="code-header">
+        <span class="code-filename">ranking.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('2-rankingcpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('2-rankingcpp', 'ranking.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="2-rankingcpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-2-rankingh">
+      <div class="code-header">
+        <span class="code-filename">ranking.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('2-rankingh', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('2-rankingh', 'ranking.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="2-rankingh"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-2-test2cpp">
+      <div class="code-header">
+        <span class="code-filename">test2.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('2-test2cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('2-test2cpp', 'test2.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="2-test2cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-2-test2h">
+      <div class="code-header">
+        <span class="code-filename">test2.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('2-test2h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('2-test2h', 'test2.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="2-test2h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-2-makefile">
+      <div class="code-header">
+        <span class="code-filename">makefile</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('2-makefile', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('2-makefile', 'makefile')">Download</button>
+        </div>
+      </div>
+      <pre><code id="2-makefile"></code></pre>
+    </div>
+  </section>
+
+  <!-- ── LAB 3 ── -->
+  <section class="lab-section" id="lab-3">
+    <h2 class="lab-title">Lab 3: Linked List Ranking System <span class="grade-pill pass">100% · 18/18</span></h2>
+    <p class="lab-desc">
+      Moves the ranking system onto a custom doubly linked list. Sorting uses a recursive merge
+      sort that splits the list in half, sorts each half, then merges by repeatedly removing the
+      smaller front node, no arrays or helper buffers needed.
+    </p>
+    <div class="lab-meta">
+      <span class="meta-pill">Doubly Linked List</span>
+      <span class="meta-pill">Recursive Merge Sort</span>
+      <span class="meta-pill">Manual Deallocation</span>
+      <span class="meta-pill">Build: make</span>
+      <span class="meta-pill">Run: ./lab3x &lt;file&gt;</span>
+    </div>
+    <div class="file-tabs" data-group="3">
+      <button class="file-tab active" data-file="3-lab3cpp">lab3.cpp</button>
+      <button class="file-tab" data-file="3-lab3h">lab3.h</button>
+      <button class="file-tab" data-file="3-rankingcpp">ranking.cpp</button>
+      <button class="file-tab" data-file="3-rankingh">ranking.h</button>
+      <button class="file-tab" data-file="3-test3cpp">test3.cpp</button>
+      <button class="file-tab" data-file="3-test3h">test3.h</button>
+      <button class="file-tab" data-file="3-makefile">makefile</button>
+    </div>
+    <div class="file-pane active" id="fp-3-lab3cpp">
+      <div class="code-header">
+        <span class="code-filename">lab3.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('3-lab3cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('3-lab3cpp', 'lab3.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="3-lab3cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-3-lab3h">
+      <div class="code-header">
+        <span class="code-filename">lab3.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('3-lab3h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('3-lab3h', 'lab3.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="3-lab3h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-3-rankingcpp">
+      <div class="code-header">
+        <span class="code-filename">ranking.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('3-rankingcpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('3-rankingcpp', 'ranking.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="3-rankingcpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-3-rankingh">
+      <div class="code-header">
+        <span class="code-filename">ranking.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('3-rankingh', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('3-rankingh', 'ranking.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="3-rankingh"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-3-test3cpp">
+      <div class="code-header">
+        <span class="code-filename">test3.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('3-test3cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('3-test3cpp', 'test3.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="3-test3cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-3-test3h">
+      <div class="code-header">
+        <span class="code-filename">test3.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('3-test3h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('3-test3h', 'test3.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="3-test3h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-3-makefile">
+      <div class="code-header">
+        <span class="code-filename">makefile</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('3-makefile', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('3-makefile', 'makefile')">Download</button>
+        </div>
+      </div>
+      <pre><code id="3-makefile"></code></pre>
+    </div>
+  </section>
+
+  <!-- ── LAB 4 ── -->
+  <section class="lab-section" id="lab-4">
+    <h2 class="lab-title">Lab 4: Bug Report List <span class="grade-pill pass">100% · 18/18</span></h2>
+    <p class="lab-desc">
+      Shifts domain from ranking to bug tracking. A <code>buglist</code> class wraps a sorted
+      doubly linked list that keeps bugs ordered by name at all times. Supports insert, lookup,
+      remove, file-filtered print, deep-copy into a second list, and a two-list interactive UI.
+    </p>
+    <div class="lab-meta">
+      <span class="meta-pill">Class Design</span>
+      <span class="meta-pill">Sorted Insert</span>
+      <span class="meta-pill">Deep Copy</span>
+      <span class="meta-pill">Build: make</span>
+      <span class="meta-pill">Run: ./lab4x</span>
+    </div>
+    <div class="file-tabs" data-group="4">
+      <button class="file-tab active" data-file="4-lab4cpp">lab4.cpp</button>
+      <button class="file-tab" data-file="4-lab4h">lab4.h</button>
+      <button class="file-tab" data-file="4-buglistcpp">buglist.cpp</button>
+      <button class="file-tab" data-file="4-buglisth">buglist.h</button>
+      <button class="file-tab" data-file="4-test4cpp">test4.cpp</button>
+      <button class="file-tab" data-file="4-test4h">test4.h</button>
+      <button class="file-tab" data-file="4-makefile">makefile</button>
+    </div>
+    <div class="file-pane active" id="fp-4-lab4cpp">
+      <div class="code-header">
+        <span class="code-filename">lab4.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('4-lab4cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('4-lab4cpp', 'lab4.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="4-lab4cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-4-lab4h">
+      <div class="code-header">
+        <span class="code-filename">lab4.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('4-lab4h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('4-lab4h', 'lab4.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="4-lab4h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-4-buglistcpp">
+      <div class="code-header">
+        <span class="code-filename">buglist.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('4-buglistcpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('4-buglistcpp', 'buglist.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="4-buglistcpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-4-buglisth">
+      <div class="code-header">
+        <span class="code-filename">buglist.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('4-buglisth', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('4-buglisth', 'buglist.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="4-buglisth"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-4-test4cpp">
+      <div class="code-header">
+        <span class="code-filename">test4.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('4-test4cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('4-test4cpp', 'test4.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="4-test4cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-4-test4h">
+      <div class="code-header">
+        <span class="code-filename">test4.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('4-test4h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('4-test4h', 'test4.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="4-test4h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-4-makefile">
+      <div class="code-header">
+        <span class="code-filename">makefile</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('4-makefile', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('4-makefile', 'makefile')">Download</button>
+        </div>
+      </div>
+      <pre><code id="4-makefile"></code></pre>
+    </div>
+  </section>
+
+  <!-- ── LAB 5 ── -->
+  <section class="lab-section" id="lab-5">
+    <h2 class="lab-title">Lab 5: Bug Report Tree <span class="grade-pill pass">100% · 18/18</span></h2>
+    <p class="lab-desc">
+      Replaces the linked list with a binary search tree. The <code>bugtree</code> class stores
+      bug reports ordered by name and supports recursive insertion, BST-guided lookup, and
+      in-order traversal. A derived <code>debugtree</code> subclass exposes internals for tests.
+    </p>
+    <div class="lab-meta">
+      <span class="meta-pill">Binary Search Tree</span>
+      <span class="meta-pill">Recursive Operations</span>
+      <span class="meta-pill">OOP Inheritance</span>
+      <span class="meta-pill">Build: make</span>
+      <span class="meta-pill">Run: ./lab5x</span>
+    </div>
+    <div class="file-tabs" data-group="5">
+      <button class="file-tab active" data-file="5-lab5cpp">lab5.cpp</button>
+      <button class="file-tab" data-file="5-lab5h">lab5.h</button>
+      <button class="file-tab" data-file="5-bugtreecpp">bugtree.cpp</button>
+      <button class="file-tab" data-file="5-bugtreeh">bugtree.h</button>
+      <button class="file-tab" data-file="5-test5cpp">test5.cpp</button>
+      <button class="file-tab" data-file="5-test5h">test5.h</button>
+      <button class="file-tab" data-file="5-makefile">makefile</button>
+    </div>
+    <div class="file-pane active" id="fp-5-lab5cpp">
+      <div class="code-header">
+        <span class="code-filename">lab5.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('5-lab5cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('5-lab5cpp', 'lab5.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="5-lab5cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-5-lab5h">
+      <div class="code-header">
+        <span class="code-filename">lab5.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('5-lab5h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('5-lab5h', 'lab5.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="5-lab5h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-5-bugtreecpp">
+      <div class="code-header">
+        <span class="code-filename">bugtree.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('5-bugtreecpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('5-bugtreecpp', 'bugtree.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="5-bugtreecpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-5-bugtreeh">
+      <div class="code-header">
+        <span class="code-filename">bugtree.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('5-bugtreeh', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('5-bugtreeh', 'bugtree.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="5-bugtreeh"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-5-test5cpp">
+      <div class="code-header">
+        <span class="code-filename">test5.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('5-test5cpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('5-test5cpp', 'test5.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="5-test5cpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-5-test5h">
+      <div class="code-header">
+        <span class="code-filename">test5.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('5-test5h', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('5-test5h', 'test5.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="5-test5h"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-5-makefile">
+      <div class="code-header">
+        <span class="code-filename">makefile</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('5-makefile', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('5-makefile', 'makefile')">Download</button>
+        </div>
+      </div>
+      <pre><code id="5-makefile"></code></pre>
+    </div>
+  </section>
+
+  <!-- ── BONUS LAB ── -->
+  <section class="lab-section" id="lab-b">
+    <h2 class="lab-title">Bonus Lab: Bug Tree Removal and Assignment <span class="grade-pill pass">83.33% · 15/18</span></h2>
+    <p class="lab-desc">
+      Extends Lab 5 with BST deletion across all three cases (leaf, one-child, two-child) and a
+      deep-copy assignment operator. A two-tree interactive program lets you build tree 1,
+      duplicate it into tree 2, switch, and mutate each independently.
+    </p>
+    <div class="lab-meta">
+      <span class="meta-pill">BST Deletion</span>
+      <span class="meta-pill">operator=</span>
+      <span class="meta-pill">Pre-order Copy</span>
+      <span class="meta-pill">Build: make</span>
+      <span class="meta-pill">Run: ./bonusx</span>
+    </div>
+    <div class="file-tabs" data-group="b">
+      <button class="file-tab active" data-file="b-bonuscpp">bonus.cpp</button>
+      <button class="file-tab" data-file="b-bonush">bonus.h</button>
+      <button class="file-tab" data-file="b-bugtreecpp">bugtree.cpp</button>
+      <button class="file-tab" data-file="b-bugtreeh">bugtree.h</button>
+      <button class="file-tab" data-file="b-testbcpp">testb.cpp</button>
+      <button class="file-tab" data-file="b-testbh">testb.h</button>
+      <button class="file-tab" data-file="b-makefile">makefile</button>
+    </div>
+    <div class="file-pane active" id="fp-b-bonuscpp">
+      <div class="code-header">
+        <span class="code-filename">bonus.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('b-bonuscpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('b-bonuscpp', 'bonus.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="b-bonuscpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-b-bonush">
+      <div class="code-header">
+        <span class="code-filename">bonus.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('b-bonush', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('b-bonush', 'bonus.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="b-bonush"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-b-bugtreecpp">
+      <div class="code-header">
+        <span class="code-filename">bugtree.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('b-bugtreecpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('b-bugtreecpp', 'bugtree.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="b-bugtreecpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-b-bugtreeh">
+      <div class="code-header">
+        <span class="code-filename">bugtree.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('b-bugtreeh', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('b-bugtreeh', 'bugtree.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="b-bugtreeh"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-b-testbcpp">
+      <div class="code-header">
+        <span class="code-filename">testb.cpp</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('b-testbcpp', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('b-testbcpp', 'testb.cpp')">Download</button>
+        </div>
+      </div>
+      <pre><code id="b-testbcpp"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-b-testbh">
+      <div class="code-header">
+        <span class="code-filename">testb.h</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('b-testbh', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('b-testbh', 'testb.h')">Download</button>
+        </div>
+      </div>
+      <pre><code id="b-testbh"></code></pre>
+    </div>
+    <div class="file-pane" id="fp-b-makefile">
+      <div class="code-header">
+        <span class="code-filename">makefile</span>
+        <div class="code-actions">
+          <button class="btn-copy" onclick="copyCode('b-makefile', this)">Copy</button>
+          <button class="btn-dl" onclick="dlCode('b-makefile', 'makefile')">Download</button>
+        </div>
+      </div>
+      <pre><code id="b-makefile"></code></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  CSCI 161 &middot; Computer Science II &nbsp;&middot;&nbsp;
+  <a href="https://itsnico.dev" target="_blank" rel="noopener">itsnico.dev</a>
+</footer>
+
+<!-- ── RAW CODE BLOCKS (stored in inert script tags, no HTML parsing inside) ── -->
+
+<script type="text/x-code" id="src-1-lab1cpp">
+#include<iostream>
+#include<string>
+#include "lab1.h"
+using std::cout;
+using std::endl;
+using std::cin;
+using std::string;
+using std::cerr;
+using std::getline;
+
+int main()
+{
+   welcome(); // program intro for user
+
+   // Get filename from user input
+   string filename;
+   cout << "Enter the rankings filename: ";
+   getline(cin, filename);
+
+   // Check if filename is valid
+   if (!okfilename(filename)) {
+      cerr << "Program terminated early, unable to proceed\n";
+      return 0;
+   }
+
+   // load the rankings from the named file
+   ItemRank rankings[MaxItems];
+   int numItems = readRankings(filename, rankings, MaxItems);
+
+   if (numItems == 0) {
+      cerr << "No rankings loaded. Program terminated.\n";
+      return 0;
+   }
+
+   cout << "Loaded " << numItems << " items from " << filename << endl;
+
+   // run a head-to-head matchup, quit if the matchup is unsuccessful
+   if (!runMatchup(rankings, numItems)) {
+      cerr << "Program terminated early, rankings file " << filename << " unchanged\n";
+      return 0;
+   }
+
+   // write the updated rankings back to the file
+   if (!writeRankings(filename, rankings, numItems)) {
+      cerr << "Unable to updated rankings file " << filename << endl;
+   }
+
+   return 0;
+}
+
+void welcome()
+{
+   cout << "Welcome to the Ranking " << endl;
+   cout << "Choose your preference and the rankings will be updated." << endl;
+   cout << endl;
+}
+
+bool okfilename(string fname)
+{
+   if (fname.empty()) {
+      cerr << "Error: filename cannot be empty" << endl;
+      return false;
+   }
+   return true;
+}
+
+bool checkUsage(int numArgs, char *arguments[])
+{
+   if (numArgs < 2) {
+      cerr << "Error: No filename provided" << endl;
+      cerr << "Usage: " << arguments[0] << " <filename>" << endl;
+      return false;
+   }
+   string filename = arguments[1];
+   if (!okfilename(filename)) {
+      return false;
+   }
+   return true;
+}
+</script>
+
+<script type="text/x-code" id="src-1-lab1h">
+#pragma once
+#include "ranking.h"
+
+const int MaxItems = 50; // upper limit on the number of items to be read/stored/used
+
+void welcome();
+bool okfilename(string fname);
+bool checkUsage(int numArgs, char *arguments[]);
+</script>
+
+<script type="text/x-code" id="src-1-rankingcpp">
+#include "ranking.h"
+#include <fstream>
+#include <cmath>
+#include <cstdlib>
+#include <ctime>
+
+using std::ifstream;
+using std::ofstream;
+using std::getline;
+
+bool validDescription(string descript)
+{
+   for (int i = 0; i < descript.length(); i++) {
+      if (!isspace(descript[i])) {
+         return true;
+      }
+   }
+   return false;
+}
+
+int readRankings(string filename, ItemRank rankings[], int maxItems)
+{
+   int numItems = 0;
+
+   ifstream rfile;
+   rfile.open(filename);
+
+   if (!rfile.is_open()) {
+      cerr << "Error: unable to open file " << filename << " for reading" << endl;
+      return 0;
+   }
+
+   string line;
+   while (getline(rfile, line) && numItems < maxItems) {
+
+      int spacePos = -1;
+      for (int i = 0; i < line.length(); i++) {
+         if (isspace(line[i])) {
+            spacePos = i;
+            break;
+         }
+      }
+
+      string rankStr;
+      string description;
+
+      if (spacePos == -1) {
+         rankStr = line;
+         description = "";
+      } else {
+         rankStr = line.substr(0, spacePos);
+         description = line.substr(spacePos);
+      }
+
+      bool validRank = true;
+      int rankValue = 0;
+
+      if (rankStr.empty()) {
+         validRank = false;
+      } else {
+         for (int i = 0; i < rankStr.length(); i++) {
+            if (!isdigit(rankStr[i])) {
+               validRank = false;
+               break;
+            }
+         }
+         if (validRank) {
+            rankValue = atoi(rankStr.c_str());
+            if (rankValue <= 0) {
+               validRank = false;
+            }
+         }
+      }
+
+      if (!validRank) {
+         cerr << "Error: invalid rank, discarding line" << endl;
+         cerr << "   " << line << endl;
+         continue;
+      }
+
+      if (!validDescription(description)) {
+         cerr << "Error: invalid description, discarding line" << endl;
+         cerr << "   " << line << endl;
+         continue;
+      }
+
+      rankings[numItems].rank = rankValue;
+      rankings[numItems].description = description;
+      numItems++;
+   }
+
+   rfile.close();
+   return numItems;
+}
+
+int calcNewRank(int RankX, int RankY, float score)
+{
+   if (RankX <= 0 || RankY <= 0 || score < 0 || score > 1) {
+      return RankX;
+   }
+
+   float expectedScore = 1.0 / (1.0 + pow(10.0, (RankY - RankX) / 400.0));
+   float adjustment = 16.0 * (score - expectedScore);
+   int newRank = RankX + (int)adjustment;
+
+   if (newRank < 1) {
+      newRank = 1;
+   }
+   return newRank;
+}
+
+float getChoice(ItemRank X, ItemRank Y)
+{
+   while (true) {
+      cout << "\nGiven the choice between the following two items:" << endl;
+      cout << "   First:  " << X.description << endl;
+      cout << "   Second: " << Y.description << endl;
+      cout << "please enter F for first, S for second, or D for draw " << endl;
+
+      string response;
+      cin >> response;
+
+      if (response == "f" || response == "F") {
+         return 1.0;
+      } else if (response == "s" || response == "S") {
+         return 0.0;
+      } else if (response == "d" || response == "D") {
+         return 0.5;
+      } else {
+         cerr << "Error: invalid response, please try again" << endl;
+      }
+   }
+}
+
+bool runMatchup(ItemRank rankings[], int items)
+{
+   if (items < 2) {
+      cerr << "Error: unable to run a head-to-head matchup as there are fewer than two items" << endl;
+      return false;
+   }
+
+   srand(time(0));
+
+   int index1 = rand() % items;
+   int index2;
+   do {
+      index2 = rand() % items;
+   } while (index2 == index1);
+
+   float score = getChoice(rankings[index1], rankings[index2]);
+
+   int newRank1 = calcNewRank(rankings[index1].rank, rankings[index2].rank, score);
+   int newRank2 = calcNewRank(rankings[index2].rank, rankings[index1].rank, 1.0 - score);
+
+   rankings[index1].rank = newRank1;
+   rankings[index2].rank = newRank2;
+
+   return true;
+}
+
+bool writeRankings(string filename, ItemRank rankings[], int numItems)
+{
+   ofstream wfile;
+   wfile.open(filename);
+
+   if (!wfile.is_open()) {
+      cerr << "Error: unable to open file " << filename << " for writing" << endl;
+      return false;
+   }
+
+   for (int i = 0; i < numItems; i++) {
+      wfile << rankings[i].rank << rankings[i].description << endl;
+   }
+
+   wfile.close();
+   cout << "\nUpdated rankings written back to file " << filename << endl;
+   return true;
+}
+</script>
+
+<script type="text/x-code" id="src-1-rankingh">
+#pragma once
+#include <iostream>
+#include <string>
+using std::cout;
+using std::cin;
+using std::cerr;
+using std::endl;
+using std::string;
+
+const bool DEBUGMODE = false;
+
+struct ItemRank {
+   int rank;
+   string description;
+};
+
+int readRankings(string filename, ItemRank rankings[], int maxItems);
+bool validDescription(string descript);
+bool runMatchup(ItemRank rankings[], int items);
+bool writeRankings(string filename, ItemRank rankings[], int numItems);
+int calcNewRank(int RankX, int RankY, float score);
+float getChoice(ItemRank X, ItemRank Y);
+</script>
+
+<script type="text/x-code" id="src-1-makefile">
+options= -Wall -Wextra -pedantic -g
+
+all: lab1x test1x
+
+lab1x: lab1.o ranking.o
+	g++ lab1.o ranking.o -o lab1x ${options}
+
+test1x: test1.o ranking.o
+	g++ test1.o ranking.o -o test1x ${options}
+
+lab1.o: lab1.cpp lab1.h ranking.h
+	g++ lab1.cpp -c ${options}
+
+test1.o: test1.cpp test1.h ranking.h
+	g++ test1.cpp -c ${options}
+
+ranking.o: ranking.cpp ranking.h
+	g++ ranking.cpp -c ${options}
+
+clean:
+	rm -f lab1.o test1.o ranking.o lab1x test1x
+</script>
+
+<!-- Lab 2 -->
+
+<script type="text/x-code" id="src-2-lab2cpp">
+#include<iostream>
+#include<string>
+#include "lab2.h"
+using std::cout;
+using std::endl;
+using std::cin;
+using std::string;
+using std::cerr;
+using std::getline;
+
+int main(int argc, char *argv[])
+{
+   welcome();
+
+   if (!checkUsage(argc, argv)) {
+      cerr << "Program terminated early, unable to proceed\n";
+      return 0;
+   }
+   string filename = argv[1];
+
+   int capacity = StartItems;
+   ItemRank *rankings = new ItemRank[capacity];
+   int numItems = readRankings(filename, rankings, capacity);
+
+   if (numItems == 0) {
+      cerr << "No rankings loaded. Program terminated.\n";
+      delete [] rankings;
+      return 0;
+   }
+
+   cout << "Loaded " << numItems << " items from " << filename << endl;
+
+   if (!runMatchup(rankings, numItems)) {
+      cerr << "Program terminated early, rankings file " << filename << " unchanged\n";
+      delete [] rankings;
+      return 0;
+   }
+
+   if (!writeRankings(filename, rankings, numItems)) {
+      cerr << "Unable to updated rankings file " << filename << endl;
+   }
+
+   delete [] rankings;
+   return 0;
+}
+
+void welcome()
+{
+   cout << "Welcome to the Ranking " << endl;
+   cout << "Choose your preference and the rankings will be updated." << endl;
+   cout << endl;
+}
+
+bool okfilename(string fname)
+{
+   if (fname.empty()) {
+      cerr << "Error: filename cannot be empty" << endl;
+      return false;
+   }
+   return true;
+}
+
+bool checkUsage(int numArgs, char *arguments[])
+{
+   if (numArgs < 2) {
+      cerr << "Error: No filename provided" << endl;
+      cerr << "Usage: " << arguments[0] << " <filename>" << endl;
+      return false;
+   }
+   string filename = arguments[1];
+   if (!okfilename(filename)) {
+      return false;
+   }
+   return true;
+}
+</script>
+
+<script type="text/x-code" id="src-2-lab2h">
+#pragma once
+#include "ranking.h"
+
+const int StartItems = 10;
+
+void welcome();
+bool okfilename(string fname);
+bool checkUsage(int numArgs, char *arguments[]);
+int getMatchCount();
+</script>
+
+<script type="text/x-code" id="src-2-rankingcpp">
+#include "ranking.h"
+#include <fstream>
+#include <cmath>
+#include <cstdlib>
+#include <ctime>
+#include <cctype>
+
+using std::ifstream;
+using std::ofstream;
+using std::getline;
+
+void resizeArray(ItemRank *&rankings, int items, int &capacity)
+{
+   int newCapacity = capacity * 2;
+   ItemRank *bigger = new ItemRank[newCapacity];
+   for (int i = 0; i < items; i++) {
+      bigger[i] = rankings[i];
+   }
+   delete [] rankings;
+   rankings = bigger;
+   capacity = newCapacity;
+}
+
+bool validDescription(string descript)
+{
+   for (int i = 0; i < static_cast<int>(descript.length()); i++) {
+      if (!isspace(descript[i])) {
+         return true;
+      }
+   }
+   return false;
+}
+
+int readRankings(string filename, ItemRank *&rankings, int &capacity)
+{
+   int numItems = 0;
+
+   ifstream rfile;
+   rfile.open(filename);
+
+   if (!rfile.is_open()) {
+      cerr << "Error: unable to open file " << filename << " for reading" << endl;
+      return 0;
+   }
+
+   if (capacity < 1 || rankings == nullptr) {
+      cerr << "Error: invalid rankings array/capacity" << endl;
+      rfile.close();
+      return 0;
+   }
+
+   string line;
+   while (getline(rfile, line)) {
+      int spacePos = -1;
+      for (int i = 0; i < static_cast<int>(line.length()); i++) {
+         if (isspace(line[i])) {
+            spacePos = i;
+            break;
+         }
+      }
+
+      string rankStr;
+      string description;
+
+      if (spacePos == -1) {
+         rankStr = line;
+         description = "";
+      } else {
+         rankStr = line.substr(0, spacePos);
+         description = line.substr(spacePos);
+      }
+
+      bool validRank = true;
+      int rankValue = 0;
+
+      if (rankStr.empty()) {
+         validRank = false;
+      } else {
+         for (int i = 0; i < static_cast<int>(rankStr.length()); i++) {
+            if (!isdigit(rankStr[i])) {
+               validRank = false;
+               break;
+            }
+         }
+         if (validRank) {
+            rankValue = atoi(rankStr.c_str());
+            if (rankValue <= 0) {
+               validRank = false;
+            }
+         }
+      }
+
+      if (!validRank) {
+         cerr << "Error: invalid rank, discarding line" << endl;
+         cerr << "   " << line << endl;
+         continue;
+      }
+
+      if (!validDescription(description)) {
+         cerr << "Error: invalid description, discarding line" << endl;
+         cerr << "   " << line << endl;
+         continue;
+      }
+
+      if (numItems == capacity) {
+         resizeArray(rankings, numItems, capacity);
+      }
+
+      rankings[numItems].rank = rankValue;
+      rankings[numItems].description = description;
+      numItems++;
+   }
+
+   rfile.close();
+   return numItems;
+}
+
+int calcNewRank(int RankX, int RankY, float score)
+{
+   if (RankX <= 0 || RankY <= 0 || score < 0 || score > 1) {
+      return RankX;
+   }
+   float expectedScore = 1.0 / (1.0 + pow(10.0, (RankY - RankX) / 400.0));
+   float adjustment = 16.0 * (score - expectedScore);
+   int newRank = RankX + (int)adjustment;
+   if (newRank < 1) {
+      newRank = 1;
+   }
+   return newRank;
+}
+
+float getChoice(ItemRank X, ItemRank Y)
+{
+   while (true) {
+      cout << "\nGiven the choice between the following two items:" << endl;
+      cout << "   First:  " << X.description << endl;
+      cout << "   Second: " << Y.description << endl;
+      cout << "please enter F for first, S for second, or D for draw " << endl;
+
+      string response;
+      cin >> response;
+
+      if (response == "f" || response == "F") {
+         return 1.0;
+      } else if (response == "s" || response == "S") {
+         return 0.0;
+      } else if (response == "d" || response == "D") {
+         return 0.5;
+      } else {
+         cerr << "Error: invalid response, please try again" << endl;
+      }
+   }
+}
+
+bool runMatchup(ItemRank rankings[], int items)
+{
+   if (items < 2) {
+      cerr << "Error: unable to run a head-to-head matchup as there are fewer than two items" << endl;
+      return false;
+   }
+
+   bool seeded = false;
+   if (!seeded) {
+      srand(time(0));
+      seeded = true;
+   }
+
+   int index1 = rand() % items;
+   int index2;
+   do {
+      index2 = rand() % items;
+   } while (index2 == index1);
+
+   float score = getChoice(rankings[index1], rankings[index2]);
+
+   int newRank1 = calcNewRank(rankings[index1].rank, rankings[index2].rank, score);
+   int newRank2 = calcNewRank(rankings[index2].rank, rankings[index1].rank, 1.0 - score);
+
+   rankings[index1].rank = newRank1;
+   rankings[index2].rank = newRank2;
+
+   return true;
+}
+
+int partitionRankings(ItemRank rankings[], int low, int high)
+{
+   int pivot = rankings[high].rank;
+   int i = low - 1;
+
+   for (int j = low; j < high; j++) {
+      if (rankings[j].rank <= pivot) {
+         i++;
+         ItemRank temp = rankings[i];
+         rankings[i] = rankings[j];
+         rankings[j] = temp;
+      }
+   }
+
+   ItemRank temp = rankings[i + 1];
+   rankings[i + 1] = rankings[high];
+   rankings[high] = temp;
+
+   return i + 1;
+}
+
+void quickSortRankings(ItemRank rankings[], int low, int high)
+{
+   if (low < high) {
+      int pivotIndex = partitionRankings(rankings, low, high);
+      quickSortRankings(rankings, low, pivotIndex - 1);
+      quickSortRankings(rankings, pivotIndex + 1, high);
+   }
+}
+
+void sortRankings(ItemRank rankings[], int numItems)
+{
+   if (numItems <= 1) {
+      return;
+   }
+   quickSortRankings(rankings, 0, numItems - 1);
+}
+
+bool writeRankings(string filename, ItemRank rankings[], int numItems)
+{
+   sortRankings(rankings, numItems);
+
+   ofstream wfile;
+   wfile.open(filename);
+
+   if (!wfile.is_open()) {
+      cerr << "Error: unable to open file " << filename << " for writing" << endl;
+      return false;
+   }
+
+   for (int i = 0; i < numItems; i++) {
+      wfile << rankings[i].rank << rankings[i].description << endl;
+   }
+
+   wfile.close();
+   cout << "\nUpdated rankings written back to file " << filename << endl;
+   return true;
+}
+</script>
+
+<script type="text/x-code" id="src-2-rankingh">
+#pragma once
+#include <iostream>
+#include <string>
+using std::cout;
+using std::cin;
+using std::cerr;
+using std::endl;
+using std::string;
+
+const bool DEBUGMODE = false;
+
+struct ItemRank {
+   int rank;
+   string description;
+};
+
+int readRankings(string filename, ItemRank *&rankings, int &capacity);
+bool validDescription(string descript);
+bool runMatchup(ItemRank rankings[], int items);
+bool writeRankings(string filename, ItemRank rankings[], int numItems);
+int calcNewRank(int RankX, int RankY, float score);
+float getChoice(ItemRank X, ItemRank Y);
+void quickSortRankings(ItemRank rankings[], int low, int high);
+int partitionRankings(ItemRank rankings[], int low, int high);
+void sortRankings(ItemRank rankings[], int numItems);
+</script>
+
+<script type="text/x-code" id="src-2-makefile">
+options= -Wall -Wextra -pedantic -g
+
+all: lab2x test2x
+
+lab2x: lab2.o ranking.o
+	g++ lab2.o ranking.o -o lab2x ${options}
+
+test2x: test2.o ranking.o
+	g++ test2.o ranking.o -o test2x ${options}
+
+lab2.o: lab2.cpp lab2.h ranking.h
+	g++ lab2.cpp -c ${options}
+
+test2.o: test2.cpp test2.h ranking.h
+	g++ test2.cpp -c ${options}
+
+ranking.o: ranking.cpp ranking.h
+	g++ ranking.cpp -c ${options}
+
+clean:
+	rm -f lab2.o test2.o ranking.o lab2x test2x
+</script>
+
+<!-- Lab 3 -->
+
+<script type="text/x-code" id="src-3-lab3cpp">
+#include <iostream>
+#include <string>
+#include "lab3.h"
+#include "ranking.h"
+using std::cout;
+using std::cin;
+using std::cerr;
+using std::endl;
+using std::string;
+
+int main(int argc, char* argv[]) {
+   welcome();
+
+   if (!checkUsage(argc, argv)) {
+      cerr << "Program terminated early, unable to proceed\n";
+      return 0;
+   }
+
+   string filename = argv[1];
+
+   ItemList rankings;
+   initList(rankings);
+   if (!readRankings(filename, rankings)) {
+      cerr << "Error: could not load file, ending program" << endl;
+      deallocate(rankings);
+      return 0;
+   }
+
+   int matches = getNumMatches();
+   for (int m = 1; m <= matches; m++) {
+      if (!runMatchup(rankings)) {
+         cerr << "Error: match " << m << " unsuccessful, rankings not updated\n";
+      }
+   }
+
+   msortRanks(rankings);
+
+   if (!writeRankings(filename, rankings)) {
+      cerr << "Unable to updated rankings file " << filename << endl;
+   }
+
+   deallocate(rankings);
+   return 0;
+}
+
+bool checkUsage(int argc, char* argv[]) {
+   if (argc != 2) {
+      cerr << "Usage: " << argv[0] << " <rankings_file>" << endl;
+      return false;
+   }
+   return true;
+}
+
+void welcome() {
+   cout << "Item Ranking" << endl;
+   cout << "This program loads a list of ranked items," << endl;
+   cout << "runs head-to-head matchups between them," << endl;
+   cout << endl;
+}
+
+int getNumMatches() {
+   int matches = 0;
+   cout << "How many head-to-head matchups would you like to run? ";
+   const int MAX_IGNORE = 1000;
+   const char NEWLINE   = '\n';
+   while (!(cin >> matches) || matches < 1) {
+      cin.clear();
+      cin.ignore(MAX_IGNORE, NEWLINE);
+      cout << "Please enter a positive integer: ";
+   }
+   return matches;
+}
+</script>
+
+<script type="text/x-code" id="src-3-lab3h">
+#pragma once
+
+bool checkUsage(int argc, char* argv[]);
+void welcome();
+int getNumMatches();
+</script>
+
+<script type="text/x-code" id="src-3-rankingcpp">
+#include "ranking.h"
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <cstdlib>
+#include <ctime>
+using std::cout;
+using std::cin;
+using std::cerr;
+using std::endl;
+using std::string;
+using std::ifstream;
+using std::ofstream;
+
+void initList(ItemList &rankings) {
+   rankings.front = nullptr;
+   rankings.back  = nullptr;
+   rankings.size  = 0;
+}
+
+void deallocate(ItemList &rankings) {
+   ItemRank* curr = rankings.front;
+   while (curr != nullptr) {
+      ItemRank* next = curr->next;
+      delete curr;
+      curr = next;
+   }
+   initList(rankings);
+}
+
+bool insertBack(ItemList &rankings, ItemRank* item) {
+   if (item == nullptr) {
+      return false;
+   }
+   item->next = nullptr;
+   item->prev = rankings.back;
+   if (rankings.back != nullptr) {
+      rankings.back->next = item;
+   } else {
+      rankings.front = item;
+   }
+   rankings.back = item;
+   rankings.size++;
+   return true;
+}
+
+ItemRank* removeFront(ItemList &rankings) {
+   if (rankings.front == nullptr) {
+      return nullptr;
+   }
+   ItemRank* item  = rankings.front;
+   rankings.front  = item->next;
+   if (rankings.front != nullptr) {
+      rankings.front->prev = nullptr;
+   } else {
+      rankings.back = nullptr;
+   }
+   item->next = nullptr;
+   item->prev = nullptr;
+   rankings.size--;
+   return item;
+}
+
+ItemRank* getNthItem(ItemList rankings, int N) {
+   if (N < 1 || N > rankings.size) {
+      return nullptr;
+   }
+   ItemRank* curr = rankings.front;
+   for (int i = 1; i < N; i++) {
+      curr = curr->next;
+   }
+   return curr;
+}
+
+bool validDescription(string descript) {
+   for (int i = 0; i < (int)descript.size(); i++) {
+      if (descript[i] != ' ' && descript[i] != '\t' && descript[i] != '\r') {
+         return true;
+      }
+   }
+   return false;
+}
+
+bool readRankings(string filename, ItemList &rankings) {
+   ifstream fin(filename);
+   if (!fin.is_open()) {
+      return false;
+   }
+
+   int  rank;
+   string description;
+
+   while (fin >> rank) {
+      getline(fin, description);
+      int start = 0;
+      while (start < (int)description.size() &&
+             (description[start] == ' ' || description[start] == '\t')) {
+         start++;
+      }
+      description = description.substr(start);
+
+      if (rank > 0 && validDescription(description)) {
+         ItemRank* item  = new ItemRank;
+         item->rank = rank;
+         item->description = description;
+         item->next = nullptr;
+         item->prev = nullptr;
+         insertBack(rankings, item);
+      }
+   }
+
+   fin.close();
+   return (rankings.size > 0);
+}
+
+bool writeRankings(string filename, ItemList rankings) {
+   ofstream fout(filename);
+   if (!fout.is_open()) {
+      return false;
+   }
+   ItemRank* curr = rankings.front;
+   while (curr != nullptr) {
+      fout << curr->rank << " " << curr->description << "\n";
+      curr = curr->next;
+   }
+   fout.close();
+   return true;
+}
+
+int calcNewRank(int RankX, int RankY, float score) {
+   if (RankX < 1 || RankY < 1) {
+      return RankX;
+   }
+   if (score != 0.0f && score != 0.5f && score != 1.0f) {
+      return RankX;
+   }
+   const int K = 32;
+   float expected = (float)RankX / (float)(RankX + RankY);
+   int   newRank  = RankX + (int)(K * (score - expected));
+   if (newRank < 1) {
+      newRank = 1;
+   }
+   return newRank;
+}
+
+float getChoice(ItemRank* X, ItemRank* Y) {
+   const int MAX_IGNORE = 1000;
+   const char NEWLINE   = '\n';
+
+   cout << "\nWhich do you prefer?" << endl;
+   cout << "  1. " << X->description << " (rank: " << X->rank << ")" << endl;
+   cout << "  2. " << Y->description << " (rank: " << Y->rank << ")" << endl;
+   cout << "  3. Draw" << endl;
+   cout << "Enter 1, 2, or 3: ";
+
+   int choice = 0;
+   while (!(cin >> choice) || choice < 1 || choice > 3) {
+      cin.clear();
+      cin.ignore(MAX_IGNORE, NEWLINE);
+      cout << "Enter 1, 2, or 3: ";
+   }
+   cin.ignore(MAX_IGNORE, NEWLINE);
+
+   if (choice == 1) return 1.0f;
+   if (choice == 2) return 0.0f;
+   return 0.5f;
+}
+
+bool runMatchup(ItemList &rankings) {
+   if (rankings.size < 2) {
+      return false;
+   }
+   bool seeded = false;
+   if (!seeded) {
+      srand((unsigned int)time(nullptr));
+      seeded = true;
+   }
+   int idxX = rand() % rankings.size + 1;
+   int idxY;
+   do {
+      idxY = rand() % rankings.size + 1;
+   } while (idxY == idxX);
+
+   ItemRank* X = getNthItem(rankings, idxX);
+   ItemRank* Y = getNthItem(rankings, idxY);
+   if (X == nullptr || Y == nullptr) {
+      return false;
+   }
+
+   float score = getChoice(X, Y);
+
+   int newRankX = calcNewRank(X->rank, Y->rank, score);
+   int newRankY = calcNewRank(Y->rank, X->rank, 1.0f - score);
+
+   X->rank = newRankX;
+   Y->rank = newRankY;
+   return true;
+}
+
+bool merge(ItemList &source1, ItemList &source2, ItemList &destination) {
+   initList(destination);
+   while (source1.front != nullptr && source2.front != nullptr) {
+      if (source1.front->rank <= source2.front->rank) {
+         insertBack(destination, removeFront(source1));
+      } else {
+         insertBack(destination, removeFront(source2));
+      }
+   }
+   while (source1.front != nullptr) {
+      insertBack(destination, removeFront(source1));
+   }
+   while (source2.front != nullptr) {
+      insertBack(destination, removeFront(source2));
+   }
+   return true;
+}
+
+void msortRanks(ItemList &rankings) {
+   if (rankings.size <= 1) {
+      return;
+   }
+
+   ItemList left, right;
+   initList(left);
+   initList(right);
+
+   int half = rankings.size / 2;
+   for (int i = 0; i < half; i++) {
+      insertBack(left, removeFront(rankings));
+   }
+   while (rankings.front != nullptr) {
+      insertBack(right, removeFront(rankings));
+   }
+
+   msortRanks(left);
+   msortRanks(right);
+   merge(left, right, rankings);
+}
+</script>
+
+<script type="text/x-code" id="src-3-rankingh">
+#pragma once
+#include <string>
+
+const bool DEBUGMODE = false;
+
+struct ItemRank {
+   int rank;
+   std::string description;
+   ItemRank* next;
+   ItemRank* prev;
+};
+
+struct ItemList {
+   ItemRank* front;
+   ItemRank* back;
+   int size;
+};
+
+void initList(ItemList &rankings);
+void deallocate(ItemList &rankings);
+bool insertBack(ItemList &rankings, ItemRank* item);
+ItemRank* removeFront(ItemList &rankings);
+ItemRank* getNthItem(ItemList rankings, int N);
+bool validDescription(std::string descript);
+bool readRankings(std::string filename, ItemList &rankings);
+bool writeRankings(std::string filename, ItemList rankings);
+int calcNewRank(int RankX, int RankY, float score);
+float getChoice(ItemRank* X, ItemRank* Y);
+bool runMatchup(ItemList &rankings);
+bool merge(ItemList &source1, ItemList &source2, ItemList &destination);
+void msortRanks(ItemList &rankings);
+</script>
+
+<script type="text/x-code" id="src-3-makefile">
+CXX ?= g++
+CXXFLAGS ?= -Wall -Wextra -pedantic -std=c++17 -g
+
+all: lab3x test3x
+
+lab3x: lab3.o ranking.o
+	$(CXX) $(CXXFLAGS) lab3.o ranking.o -o lab3x
+
+test3x: test3.o ranking.o
+	$(CXX) $(CXXFLAGS) test3.o ranking.o -o test3x
+
+lab3.o: lab3.cpp lab3.h ranking.h
+	$(CXX) $(CXXFLAGS) -c lab3.cpp -o lab3.o
+
+test3.o: test3.cpp test3.h ranking.h
+	$(CXX) $(CXXFLAGS) -c test3.cpp -o test3.o
+
+ranking.o: ranking.cpp ranking.h
+	$(CXX) $(CXXFLAGS) -c ranking.cpp -o ranking.o
+
+clean:
+	rm -f lab3.o test3.o ranking.o lab3x test3x
+
+.PHONY: all clean
+</script>
+
+<!-- Lab 4 -->
+
+<script type="text/x-code" id="src-4-lab4cpp">
+#include "lab4.h"
+
+int main()
+{
+   buglist bugs1;
+   buglist* bugs2 = nullptr;
+
+   help();
+   char cmd;
+   bool useBugs1 = true;
+   do {
+      cmd = getCommand();
+      processCmd(cmd, bugs1, bugs2, useBugs1);
+   } while (cmd != Quit);
+
+   if (bugs2) {
+      delete bugs2;
+   }
+}
+
+void help()
+{
+   cout << "Available commands are:" << endl;
+   cout << "   " << Help << " (this menu)" << endl;
+   cout << "   " << Quit << " (end program)" << endl;
+   cout << "   " << Print << " (print all bugs in current list)" << endl;
+   cout << "   " << File << " (print all current-list bugs relating to specific file)" << endl;
+   cout << "   " << Insert << " (insert new bug into current list)" << endl;
+   cout << "   " << Lookup << " (lookup bug in current list)" << endl;
+   cout << "   " << Remove << " (remove bug from current list)" << endl;
+   cout << "   " << Duplicate << " (create second bugs list as duplicate of first)" << endl;
+   cout << "   " << Switch << " (switch between working on first/second lists)" << endl;
+}
+
+char getCommand()
+{
+   char cmd;
+   cout << "\nEnter your next command (from ";
+   cout << Help << Quit << Print << File << Insert << Lookup << Remove << Duplicate << Switch;
+   cout << ")" << endl;
+   cin >> cmd;
+   cmd = toupper(cmd);
+   switch (cmd) {
+      case Help:
+      case Quit:
+      case Print:
+      case File:
+      case Insert:
+      case Lookup:
+      case Remove:
+      case Duplicate:
+      case Switch:
+         return cmd;
+      default:
+         cout << "Invalid command chosen: " << cmd << ", please try again" << endl;
+         return getCommand();
+   }
+}
+
+void processCmd(char cmd, buglist &b1, buglist* &b2, bool &useb1)
+{
+   string name, desc, file, xtraNewline;
+   bool found;
+
+   switch (cmd) {
+      case Help:
+         help();
+         break;
+      case Quit:
+         cout << "\nBye!\n" << endl;
+         break;
+      case Print:
+         if (useb1) {
+            cout << "Contents of list 1:" << endl;
+            b1.prtAll();
+            cout << endl;
+         } else if (!b2) {
+            cerr << "Error: no list currently allocated for list 2" << endl;
+         } else {
+            cout << "Contents of list 2:" << endl;
+            b2->prtAll();
+            cout << endl;
+         }
+         break;
+      case File:
+         if (!useb1 && !b2) {
+            cerr << "Error: no list currently allocated for list 2" << endl;
+         } else {
+            cout << "Enter the name of the file of interest (no spaces)" << endl;
+            cin >> file;
+            if (useb1) {
+               cout << "List 1 bugs related to " << file << ":" << endl;
+               b1.prtFile(file);
+            } else {
+               cout << "List 2 bugs related to " << file << ":" << endl;
+               b2->prtFile(file);
+            }
+         }
+         break;
+      case Insert:
+         if (!useb1 && !b2) {
+            cerr << "Error: no list currently allocated for list 2" << endl;
+         } else {
+            cout << "Enter the name of the new bug (no spaces)" << endl;
+            cin >> name;
+            getline(cin, xtraNewline);
+            cout << "Enter the bug description (one line)" << endl;
+            getline(cin, desc);
+            cout << "Enter the name of the file containing the bug (no spaces)" << endl;
+            cin >> file;
+            if (useb1) {
+               b1.insert(name, desc, file);
+            } else {
+               b2->insert(name, desc, file);
+            }
+         }
+         break;
+      case Lookup:
+         if (!useb1 && !b2) {
+            cerr << "Error: no list currently allocated for list 2" << endl;
+         } else {
+            cout << "Enter the name of the bug of interest (no spaces)" << endl;
+            cin >> name;
+            if (useb1) {
+               found = b1.lookup(name, desc, file);
+               if (!found) {
+                  cout << "No bug named " << name << " found in list 1" << endl;
+               } else {
+                  cout << "Found: ";
+                  b1.prtBug(name, desc, file);
+                  cout << endl;
+               }
+            } else {
+               found = b2->lookup(name, desc, file);
+               if (!found) {
+                  cout << "No bug named " << name << " found in list 2" << endl;
+               } else {
+                  cout << "Found: ";
+                  b2->prtBug(name, desc, file);
+                  cout << endl;
+               }
+            }
+         }
+         break;
+      case Remove:
+         if (!useb1 && !b2) {
+            cerr << "Error: no list currently allocated for list 2" << endl;
+         } else {
+            cout << "Enter the name of the bug of interest (no spaces)" << endl;
+            cin >> name;
+            if (useb1) {
+               found = b1.remove(name);
+               if (!found) {
+                  cout << "No bug named " << name << " found in list 1" << endl;
+               } else {
+                  cout << "Removed bug " << name << endl;
+               }
+            } else {
+               found = b2->remove(name);
+               if (!found) {
+                  cout << "No bug named " << name << " found in list 2" << endl;
+               } else {
+                  cout << "Removed bug " << name << endl;
+               }
+            }
+         }
+         break;
+      case Duplicate:
+         if (b2) {
+            cout << "(deleting old list 2 before duplicating)" << endl;
+            delete b2;
+            b2 = nullptr;
+         }
+         b2 = new buglist(b1);
+         break;
+      case Switch:
+         useb1 = !useb1;
+         break;
+      default:
+         cout << "Invalid command ignored: " << cmd << endl;
+   }
+}
+</script>
+
+<script type="text/x-code" id="src-4-lab4h">
+#pragma once
+#include "buglist.h"
+#include <iostream>
+#include <string>
+using std::cout;
+using std::cin;
+using std::endl;
+using std::string;
+
+const char Help      = 'H';
+const char Quit      = 'Q';
+const char Print     = 'P';
+const char File      = 'F';
+const char Insert    = 'I';
+const char Lookup    = 'L';
+const char Remove    = 'R';
+const char Duplicate = 'D';
+const char Switch    = 'S';
+
+void help();
+char getCommand();
+void processCmd(char cmd, buglist &b1, buglist* &b2, bool &useb1);
+</script>
+
+<script type="text/x-code" id="src-4-buglistcpp">
+#include "buglist.h"
+
+buglist::bug* buglist::create(string name, string desc, string file)
+{
+   bug* newer = new bug;
+   newer->name = name;
+   newer->desc = desc;
+   newer->file = file;
+   newer->next = nullptr;
+   newer->prev = nullptr;
+   return newer;
+}
+
+buglist::bug* buglist::getByName(string name)
+{
+   bug* curr = front;
+   while (curr != nullptr) {
+      if (curr->name == name) {
+         return curr;
+      }
+      curr = curr->next;
+   }
+   return nullptr;
+}
+
+void buglist::prtBug(bug* bptr)
+{
+   if (bptr) {
+      prtBug(bptr->name, bptr->desc, bptr->file);
+   }
+}
+
+void buglist::insertBack(string name, string desc, string file)
+{
+   bug* newer = create(name, desc, file);
+   if (!front) {
+      front = newer;
+      back = newer;
+   } else {
+      newer->prev = back;
+      back->next = newer;
+      back = newer;
+   }
+   numBugs++;
+}
+
+void buglist::prtBug(string name, string desc, string file)
+{
+   cout << name << "(" << file << "): " << desc;
+}
+
+buglist::buglist()
+{
+   front = nullptr;
+   back = nullptr;
+   numBugs = 0;
+}
+
+buglist::buglist(const buglist &b)
+{
+   front = nullptr;
+   back = nullptr;
+   numBugs = 0;
+   bug* curr = b.front;
+   while (curr) {
+      insertBack(curr->name, curr->desc, curr->file);
+      curr = curr->next;
+   }
+}
+
+buglist::~buglist()
+{
+   bug* current;
+   while (front != nullptr) {
+      current = front;
+      front = front->next;
+      delete current;
+   }
+   front = nullptr;
+   back = nullptr;
+   numBugs = 0;
+}
+
+void buglist::prtAll()
+{
+   bug* curr = front;
+   while (curr) {
+      cout << "   ";
+      prtBug(curr);
+      cout << endl;
+      curr = curr->next;
+   }
+}
+
+void buglist::prtFile(string file)
+{
+   bug* curr = front;
+   while (curr) {
+      if (curr->file == file) {
+         cout << "   ";
+         prtBug(curr);
+         cout << endl;
+      }
+      curr = curr->next;
+   }
+}
+
+bool buglist::insert(string name, string desc, string file)
+{
+   bug* curr = front;
+   while (curr != nullptr) {
+      if (curr->name == name && curr->file == file) {
+         return false;
+      }
+      curr = curr->next;
+   }
+
+   bug* newer = create(name, desc, file);
+
+   if (front == nullptr) {
+      front = newer;
+      back = newer;
+      numBugs = 1;
+      return true;
+   }
+
+   if (name < front->name) {
+      newer->next = front;
+      front->prev = newer;
+      front = newer;
+      numBugs++;
+      return true;
+   }
+
+   if (name >= back->name) {
+      newer->prev = back;
+      back->next = newer;
+      back = newer;
+      numBugs++;
+      return true;
+   }
+
+   bug* after = front;
+   while (name > after->name) {
+      after = after->next;
+   }
+
+   bug* before = after->prev;
+   newer->prev = before;
+   newer->next = after;
+   before->next = newer;
+   after->prev = newer;
+
+   numBugs++;
+   return true;
+}
+
+bool buglist::lookup(string name, string &desc, string &file)
+{
+   bug* found = getByName(name);
+   if (!found) {
+      return false;
+   }
+   desc = found->desc;
+   file = found->file;
+   return true;
+}
+
+bool buglist::remove(string name)
+{
+   bug* current = getByName(name);
+   if (current == nullptr) {
+      return false;
+   }
+
+   if (front == back) {
+      delete current;
+      front = nullptr;
+      back = nullptr;
+   } else if (current == front) {
+      front = front->next;
+      front->prev = nullptr;
+      delete current;
+   } else if (current == back) {
+      back = back->prev;
+      back->next = nullptr;
+      delete current;
+   } else {
+      current->prev->next = current->next;
+      current->next->prev = current->prev;
+      delete current;
+   }
+
+   numBugs--;
+   return true;
+}
+</script>
+
+<script type="text/x-code" id="src-4-buglisth">
+#pragma once
+#include <iostream>
+#include <string>
+using std::string;
+using std::cin;
+using std::cout;
+using std::cerr;
+using std::endl;
+
+class buglist {
+   protected:
+      struct bug {
+         string name;
+         string desc;
+         string file;
+         bug* next;
+         bug* prev;
+      };
+
+      bug* front;
+      bug* back;
+      int numBugs;
+
+      bug* create(string name, string desc, string file);
+      bug* getByName(string name);
+      void prtBug(bug* bptr);
+      void insertBack(string name, string desc, string file);
+
+   public:
+      buglist();
+      buglist(const buglist &b);
+     ~buglist();
+
+      void prtAll();
+      void prtFile(string file);
+      void prtBug(string name, string desc, string file);
+
+      bool insert(string name, string desc, string file);
+      bool lookup(string name, string &desc, string &file);
+      bool remove(string name);
+};
+</script>
+
+<script type="text/x-code" id="src-4-makefile">
+CXX ?= c++
+CXXFLAGS ?= -Wall -Wextra -pedantic -g -std=c++17
+
+.PHONY: all clean
+
+all: lab4x test4x
+
+lab4x: lab4.o buglist.o
+	$(CXX) $(CXXFLAGS) lab4.o buglist.o -o lab4x
+
+lab4.o: lab4.cpp lab4.h buglist.h
+	$(CXX) $(CXXFLAGS) -c lab4.cpp -o lab4.o
+
+test4x: test4.o buglist.o
+	$(CXX) $(CXXFLAGS) test4.o buglist.o -o test4x
+
+test4.o: test4.cpp test4.h buglist.h
+	$(CXX) $(CXXFLAGS) -c test4.cpp -o test4.o
+
+buglist.o: buglist.cpp buglist.h
+	$(CXX) $(CXXFLAGS) -c buglist.cpp -o buglist.o
+
+clean:
+	rm -f lab4.o buglist.o test4.o lab4x test4x
+</script>
+
+<!-- Lab 5 -->
+
+<script type="text/x-code" id="src-5-lab5cpp">
+#include "lab5.h"
+#include <iostream>
+#include <string>
+using std::cout;
+using std::cin;
+using std::cerr;
+using std::string;
+
+int main(int argc, char* argv[])
+{
+   if (argc != 1) {
+      cerr << "Usage: " << argv[0] << endl;
+      cerr << "This program does not accept command-line arguments." << endl;
+      return 0;
+   }
+
+   bugtree bugs1;
+
+   help();
+   char cmd;
+   do {
+      cmd = getCommand();
+      processCmd(cmd, bugs1);
+   } while (cmd != Quit);
+}
+
+void help()
+{
+   cout << "Available commands are:" << endl;
+   cout << "   " << Help   << " (this menu)" << endl;
+   cout << "   " << Quit   << " (end program)" << endl;
+   cout << "   " << Print  << " (print all bugs in tree)" << endl;
+   cout << "   " << File   << " (print all current-tree bugs relating to specific file)" << endl;
+   cout << "   " << Insert << " (insert new bug into tree)" << endl;
+   cout << "   " << Lookup << " (lookup bug in tree)" << endl;
+}
+
+char getCommand()
+{
+   char cmd;
+   cout << "\nEnter your next command (from ";
+   cout << Help << Quit << Print << File << Insert << Lookup;
+   cout << ")" << endl;
+   cin >> cmd;
+   cmd = toupper(cmd);
+   switch (cmd) {
+      case Help:
+      case Quit:
+      case Print:
+      case File:
+      case Insert:
+      case Lookup:
+         return cmd;
+      default:
+         cout << "Invalid command chosen: " << cmd << ", please try again" << endl;
+         return getCommand();
+   }
+}
+
+void processCmd(char cmd, bugtree &b)
+{
+   string name, desc, file, xtraNewline;
+   bool found;
+
+   switch (cmd) {
+      case Help:
+         help();
+         break;
+      case Quit:
+         cout << "\nBye!\n" << endl;
+         break;
+      case Print:
+         cout << "Contents of tree:" << endl;
+         b.prtAll();
+         cout << endl;
+         break;
+      case File:
+         cout << "Enter the name of the file of interest (no spaces)" << endl;
+         cin >> file;
+         cout << "bugs related to " << file << ":" << endl;
+         b.prtFile(file);
+         break;
+      case Insert:
+         cout << "Enter the name of the new bug (no spaces)" << endl;
+         cin >> name;
+         getline(cin, xtraNewline);
+         cout << "Enter the bug description (one line)" << endl;
+         getline(cin, desc);
+         cout << "Enter the name of the file containing the bug (no spaces)" << endl;
+         cin >> file;
+         b.insert(name, desc, file);
+         break;
+      case Lookup:
+         cout << "Enter the name of the bug of interest (no spaces)" << endl;
+         cin >> name;
+         found = b.lookup(name, desc, file);
+         if (!found) {
+            cout << "No bug named " << name << " found in tree" << endl;
+         } else {
+            cout << "Found: ";
+            b.prtBug(name, desc, file);
+            cout << endl;
+         }
+         break;
+      default:
+         cout << "Invalid command ignored: " << cmd << endl;
+   }
+}
+</script>
+
+<script type="text/x-code" id="src-5-lab5h">
+#pragma once
+#include "bugtree.h"
+
+const char Help   = 'H';
+const char Quit   = 'Q';
+const char Print  = 'P';
+const char File   = 'F';
+const char Insert = 'I';
+const char Lookup = 'L';
+
+void help();
+char getCommand();
+void processCmd(char cmd, bugtree &b);
+</script>
+
+<script type="text/x-code" id="src-5-bugtreecpp">
+#include "bugtree.h"
+
+void bugtree::prtFile(string file) { printBugs(root, file); }
+void bugtree::prtAll()             { printBugs(root, "");   }
+
+void bugtree::prtBug(string name, string desc, string file)
+{
+   cout << name << "(" << file << "): " << desc;
+}
+
+bugtree::bugtree()
+{
+   root = nullptr;
+   numBugs = 0;
+}
+
+bugtree::~bugtree()
+{
+   deallocate(root);
+}
+
+bugtree::bug* bugtree::create(string name, string desc, string file)
+{
+   bug* b = new bug;
+   b->name = name;
+   b->desc = desc;
+   b->file = file;
+   b->left = nullptr;
+   b->right = nullptr;
+   return b;
+}
+
+bugtree::bug* bugtree::getByName(string name, bug* b)
+{
+   if (b == nullptr) return nullptr;
+   if (name == b->name) return b;
+   if (name < b->name)  return getByName(name, b->left);
+   return getByName(name, b->right);
+}
+
+void bugtree::deallocate(bug* &b)
+{
+   if (b == nullptr) return;
+   deallocate(b->left);
+   deallocate(b->right);
+   delete b;
+   b = nullptr;
+   numBugs--;
+}
+
+void bugtree::printBugs(bug* b, string file)
+{
+   if (b == nullptr) return;
+   printBugs(b->left, file);
+   if (file == "" || b->file == file) {
+      cout << "   ";
+      prtBug(b->name, b->desc, b->file);
+      cout << endl;
+   }
+   printBugs(b->right, file);
+}
+
+bool bugtree::insert(string name, string desc, string file, bug* &b)
+{
+   if (b == nullptr) {
+      b = create(name, desc, file);
+      numBugs++;
+      return true;
+   }
+   if (name == b->name) return false;
+   if (name < b->name)  return insert(name, desc, file, b->left);
+   return insert(name, desc, file, b->right);
+}
+
+bool bugtree::insert(string name, string desc, string file)
+{
+   return insert(name, desc, file, root);
+}
+
+bool bugtree::lookup(string name, string &desc, string &file)
+{
+   bug* b = getByName(name, root);
+   if (b) {
+      desc = b->desc;
+      file = b->file;
+      return true;
+   }
+   return false;
+}
+</script>
+
+<script type="text/x-code" id="src-5-bugtreeh">
+#pragma once
+#include <iostream>
+#include <string>
+using std::string;
+using std::cin;
+using std::cout;
+using std::cerr;
+using std::endl;
+
+class bugtree {
+   protected:
+      struct bug {
+         string name;
+         string desc;
+         string file;
+         bug* left;
+         bug* right;
+      };
+
+      bug* root;
+      int numBugs;
+
+      bug* create(string name, string desc, string file);
+      bug* getByName(string name, bug* b);
+      void deallocate(bug* &b);
+      void printBugs(bug* b, string file = "");
+      bool insert(string name, string desc, string file, bug* &b);
+
+   public:
+      bugtree();
+     ~bugtree();
+
+      void prtAll();
+      void prtFile(string file);
+      void prtBug(string name, string desc, string file);
+
+      bool insert(string name, string desc, string file);
+      bool lookup(string name, string &desc, string &file);
+};
+</script>
+
+<script type="text/x-code" id="src-5-makefile">
+options= -Wall -Wextra -pedantic -g
+
+all: lab5x test5x
+
+lab5x: lab5.o bugtree.o
+	g++ lab5.o bugtree.o -o lab5x ${options}
+
+lab5.o: lab5.cpp lab5.h bugtree.h
+	g++ lab5.cpp -c ${options}
+
+test5x: test5.o bugtree.o
+	g++ test5.o bugtree.o -o test5x ${options}
+
+test5.o: test5.cpp test5.h bugtree.h
+	g++ test5.cpp -c ${options}
+
+bugtree.o: bugtree.cpp bugtree.h
+	g++ bugtree.cpp -c ${options}
+
+clean:
+	rm -f lab5.o bugtree.o lab5x test5.o test5x
+</script>
+
+<!-- Bonus Lab -->
+
+<script type="text/x-code" id="src-b-bonuscpp">
+#include "bonus.h"
+#include <cctype>
+#include <iostream>
+#include <string>
+using std::cout;
+using std::cin;
+using std::string;
+
+int main()
+{
+   bugtree bugs1;
+   bugtree bugs2;
+
+   help();
+   char cmd;
+   bool useBugs1 = true;
+   do {
+      cmd = getCommand();
+      processCmd(cmd, bugs1, bugs2, useBugs1);
+   } while (cmd != Quit);
+}
+
+void help()
+{
+   cout << "Available commands are:" << endl;
+   cout << "   " << Help      << " (this menu)" << endl;
+   cout << "   " << Quit      << " (end program)" << endl;
+   cout << "   " << Print     << " (print all bugs in current tree)" << endl;
+   cout << "   " << File      << " (print all current-tree bugs relating to specific file)" << endl;
+   cout << "   " << Insert    << " (insert new bug into current tree)" << endl;
+   cout << "   " << Lookup    << " (lookup bug in current tree)" << endl;
+   cout << "   " << Remove    << " (remove bug from current tree)" << endl;
+   cout << "   " << Duplicate << " (copy tree 1 into tree 2)" << endl;
+   cout << "   " << Switch    << " (switch between working on tree 1 and tree 2)" << endl;
+}
+
+char getCommand()
+{
+   char cmd;
+   cout << "\nEnter your next command (from ";
+   cout << Help << Quit << Print << File << Insert << Lookup << Remove << Duplicate << Switch;
+   cout << ")" << endl;
+   cin >> cmd;
+   cmd = toupper(cmd);
+   switch (cmd) {
+      case Help:
+      case Quit:
+      case Print:
+      case File:
+      case Insert:
+      case Lookup:
+      case Remove:
+      case Duplicate:
+      case Switch:
+         return cmd;
+      default:
+         cout << "Invalid command chosen: " << cmd << ", please try again" << endl;
+         return getCommand();
+   }
+}
+
+void processCmd(char cmd, bugtree &b1, bugtree &b2, bool &useb1)
+{
+   string name, desc, file, xtraNewline;
+   bool found;
+   bugtree *activeTree;
+   int treeNum;
+
+   if (useb1) {
+      activeTree = &b1;
+      treeNum = 1;
+   } else {
+      activeTree = &b2;
+      treeNum = 2;
+   }
+
+   switch (cmd) {
+      case Help:
+         help();
+         break;
+      case Quit:
+         cout << "\nBye!\n" << endl;
+         break;
+      case Print:
+         cout << "Contents of tree " << treeNum << ":" << endl;
+         activeTree->prtAll();
+         cout << endl;
+         break;
+      case File:
+         cout << "Enter the name of the file of interest (no spaces)" << endl;
+         cin >> file;
+         cout << "Tree " << treeNum << " bugs related to " << file << ":" << endl;
+         activeTree->prtFile(file);
+         break;
+      case Insert:
+         cout << "Enter the name of the new bug (no spaces)" << endl;
+         cin >> name;
+         getline(cin, xtraNewline);
+         cout << "Enter the bug description (one line)" << endl;
+         getline(cin, desc);
+         cout << "Enter the name of the file containing the bug (no spaces)" << endl;
+         cin >> file;
+         activeTree->insert(name, desc, file);
+         break;
+      case Lookup:
+         cout << "Enter the name of the bug of interest (no spaces)" << endl;
+         cin >> name;
+         found = activeTree->lookup(name, desc, file);
+         if (!found) {
+            cout << "No bug named " << name << " found in tree " << treeNum << endl;
+         } else {
+            cout << "Found: ";
+            activeTree->prtBug(name, desc, file);
+            cout << endl;
+         }
+         break;
+      case Remove:
+         cout << "Enter the name of the bug to remove (no spaces)" << endl;
+         cin >> name;
+         found = activeTree->remove(name);
+         if (!found) {
+            cout << "No bug named " << name << " found in tree " << treeNum << endl;
+         } else {
+            cout << "Removed bug " << name << " from tree " << treeNum << endl;
+         }
+         break;
+      case Duplicate:
+         b2 = b1;
+         cout << "Tree 2 is now a duplicate of tree 1" << endl;
+         break;
+      case Switch:
+         useb1 = !useb1;
+         if (useb1) {
+            cout << "Now using tree 1" << endl;
+         } else {
+            cout << "Now using tree 2" << endl;
+         }
+         break;
+      default:
+         cout << "Invalid command ignored: " << cmd << endl;
+   }
+}
+</script>
+
+<script type="text/x-code" id="src-b-bonush">
+#pragma once
+#include "bugtree.h"
+
+const char Help      = 'H';
+const char Quit      = 'Q';
+const char Print     = 'P';
+const char File      = 'F';
+const char Insert    = 'I';
+const char Lookup    = 'L';
+const char Remove    = 'R';
+const char Duplicate = 'D';
+const char Switch    = 'S';
+
+void help();
+char getCommand();
+void processCmd(char cmd, bugtree &b1, bugtree &b2, bool &useb1);
+</script>
+
+<script type="text/x-code" id="src-b-bugtreecpp">
+#include "bugtree.h"
+
+void bugtree::prtFile(string file) { printBugs(root, file); }
+void bugtree::prtAll()             { printBugs(root, "");   }
+
+void bugtree::prtBug(string name, string desc, string file)
+{
+   cout << name << "(" << file << "): " << desc;
+}
+
+bugtree::bugtree()
+{
+   root = nullptr;
+   numBugs = 0;
+}
+
+bugtree::~bugtree()
+{
+   if (root) {
+      deallocate(root);
+   }
+}
+
+bugtree::bug* bugtree::create(string name, string desc, string file)
+{
+   bug* b = new bug;
+   b->name = name;
+   b->desc = desc;
+   b->file = file;
+   b->left = nullptr;
+   b->right = nullptr;
+   return b;
+}
+
+bool bugtree::lookup(string name, string &desc, string &file)
+{
+   bug* b = getByName(name, root);
+   if (b) {
+      desc = b->desc;
+      file = b->file;
+      return true;
+   }
+   return false;
+}
+
+bugtree::bug* bugtree::getByName(string name, bug* b)
+{
+   if (!b) return nullptr;
+   if (name == b->name) return b;
+   if (name < b->name)  return getByName(name, b->left);
+   return getByName(name, b->right);
+}
+
+void bugtree::deallocate(bug* &b)
+{
+   if (b) {
+      if (b->left)  deallocate(b->left);
+      if (b->right) deallocate(b->right);
+      delete b;
+      b = nullptr;
+   }
+}
+
+bool bugtree::insert(string name, string desc, string file, bug* &b)
+{
+   if (!b) {
+      b = create(name, desc, file);
+      numBugs++;
+      return true;
+   }
+   if (name == b->name) return false;
+   if (name < b->name)  return insert(name, desc, file, b->left);
+   return insert(name, desc, file, b->right);
+}
+
+void bugtree::printBugs(bug* b, string file)
+{
+   if (b) {
+      printBugs(b->left, file);
+      if ((file == "") || (file == b->file)) {
+         prtBug(b->name, b->desc, b->file);
+         cout << endl;
+      }
+      printBugs(b->right, file);
+   }
+}
+
+bool bugtree::insert(string name, string desc, string file)
+{
+   bug* b = getByName(name, root);
+   if (b) {
+      cerr << "Error: cannot insert bugs with duplicate names" << endl;
+      return false;
+   }
+   return insert(name, desc, file, root);
+}
+
+bool bugtree::remove(string name, bug* &b)
+{
+   if (!b) return false;
+
+   if (name < b->name) return remove(name, b->left);
+   if (name > b->name) return remove(name, b->right);
+
+   if (!b->left && !b->right) {
+      delete b;
+      b = nullptr;
+      numBugs--;
+      return true;
+   }
+
+   if (!b->left) {
+      bug* oldRoot = b;
+      b = b->right;
+      delete oldRoot;
+      numBugs--;
+      return true;
+   }
+
+   if (!b->right) {
+      bug* oldRoot = b;
+      b = b->left;
+      delete oldRoot;
+      numBugs--;
+      return true;
+   }
+
+   bug* nextBug = smallest(b->right);
+   b->name = nextBug->name;
+   b->desc = nextBug->desc;
+   b->file = nextBug->file;
+   return remove(nextBug->name, b->right);
+}
+
+bugtree::bug* bugtree::smallest(bug* b)
+{
+   if (!b) return nullptr;
+   while (b->left) { b = b->left; }
+   return b;
+}
+
+bugtree::bug* bugtree::largest(bug* b)
+{
+   if (!b) return nullptr;
+   while (b->right) { b = b->right; }
+   return b;
+}
+
+int bugtree::copyAllFrom(bug* b)
+{
+   if (!b) return 0;
+   int copied = 0;
+   if (insert(b->name, b->desc, b->file)) {
+      copied++;
+   }
+   copied += copyAllFrom(b->left);
+   copied += copyAllFrom(b->right);
+   return copied;
+}
+
+bool bugtree::remove(string name)
+{
+   return remove(name, root);
+}
+
+bugtree& bugtree::operator=(const bugtree& b)
+{
+   if (this == &b) return *this;
+   if (root) deallocate(root);
+   numBugs = 0;
+   copyAllFrom(b.root);
+   return *this;
+}
+</script>
+
+<script type="text/x-code" id="src-b-bugtreeh">
+#pragma once
+#include <iostream>
+#include <string>
+using std::string;
+using std::cin;
+using std::cout;
+using std::cerr;
+using std::endl;
+
+class bugtree {
+   protected:
+      struct bug {
+         string name;
+         string desc;
+         string file;
+         bug* left;
+         bug* right;
+      };
+
+      bug* root;
+      int numBugs;
+
+      bug* create(string name, string desc, string file);
+      bug* getByName(string name, bug* b);
+      void deallocate(bug* &b);
+      void printBugs(bug* b, string file = "");
+      bool insert(string name, string desc, string file, bug* &b);
+
+      // Bonus Lab additions
+      bool remove(string name, bug* &b);
+      bug* smallest(bug* b);
+      bug* largest(bug* b);
+      int  copyAllFrom(bug* b);
+
+   public:
+      bugtree();
+     ~bugtree();
+
+      void prtAll();
+      void prtFile(string file);
+      void prtBug(string name, string desc, string file);
+
+      bool insert(string name, string desc, string file);
+      bool lookup(string name, string &desc, string &file);
+
+      // Bonus Lab additions
+      bool remove(string name);
+      bugtree& operator=(const bugtree& b);
+};
+</script>
+
+<script type="text/x-code" id="src-b-makefile">
+options= -Wall -Wextra -pedantic -g
+
+all: bonusx testbx
+
+bonusx: bonus.o bugtree.o
+	g++ bonus.o bugtree.o -o bonusx ${options}
+
+bonus.o: bonus.cpp bonus.h bugtree.h
+	g++ bonus.cpp -c ${options}
+
+testbx: testb.o bugtree.o
+	g++ testb.o bugtree.o -o testbx ${options}
+
+testb.o: testb.cpp testb.h bugtree.h
+	g++ testb.cpp -c ${options}
+
+bugtree.o: bugtree.cpp bugtree.h
+	g++ bugtree.cpp -c ${options}
+
+clean:
+	rm -f bonus.o bugtree.o bonusx testb.o testbx
+</script>
+
+<script type="text/x-code" id="src-1-test1cpp">
+#include <iostream>
+#include <string>
+#include "test1.h"
+
+using std::cout;
+using std::cin;
+using std::endl;
+using std::string;
+using std::getline;
+
+
+int main() {
+    int choice;
+
+    cout << "=== Function Tester ===" << endl;
+    cout << "1. Test validDescription()" << endl;
+    cout << "2. Test calcNewRank()" << endl;
+    cout << "3. Test readRankings()" << endl;
+    cout << "4. Run all automated tests" << endl;
+    cout << "Enter your choice: ";
+    cin >> choice;
+    cin.ignore();
+
+    if (choice == 1) {
+        string description;
+        cout << "Enter a description to validate: ";
+        getline(cin, description);
+
+        bool result = validDescription(description);
+        cout << "Result: " << (result ? "VALID" : "INVALID") << endl;
+    }
+    else if (choice == 2) {
+        int rankX, rankY;
+        float score;
+
+        cout << "Enter RankX (positive integer): ";
+        cin >> rankX;
+        cout << "Enter RankY (positive integer): ";
+        cin >> rankY;
+        cout << "Enter score (1.0=X wins, 0.5=draw, 0.0=Y wins): ";
+        cin >> score;
+
+        int newRank = calcNewRank(rankX, rankY, score);
+        cout << "New rank for X: " << newRank << endl;
+    }
+    else if (choice == 3) {
+        string filename;
+        cout << "Enter filename to read rankings from: ";
+        getline(cin, filename);
+
+        ItemRank rankings[10];
+        int count = readRankings(filename, rankings, 10);
+
+        cout << "Number of items read: " << count << endl;
+        for (int i = 0; i < count; i++) {
+            cout << "  " << rankings[i].description << " - Rank: " << rankings[i].rank << endl;
+        }
+    }
+    else if (choice == 4) {
+        runValidDescriptionTests();
+        runCalcNewRankTests();
+        runReadRankingsTests();
+        cout << "All tests completed!" << endl;
+    }
+    else {
+        cout << "Invalid choice." << endl;
+    }
+
+    return 0;
+}
+
+void runValidDescriptionTests() {
+    cout << "=== Testing validDescription() ===" << endl;
+    int passed = 0;
+    int total = 0;
+
+
+    total++;
+    if (validDescription("Pizza") == true) {
+        cout << "PASS: Normal string 'Pizza'" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Normal string 'Pizza' should be valid" << endl;
+    }
+
+
+    total++;
+    if (validDescription("") == false) {
+        cout << "PASS: Empty string" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Empty string should be invalid" << endl;
+    }
+
+
+    total++;
+    if (validDescription(" ") == false) {
+        cout << "PASS: Whitespace-only string" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Whitespace-only string should be invalid" << endl;
+    }
+
+
+    total++;
+    if (validDescription(" Tacos ") == true) {
+        cout << "PASS: String with surrounding whitespace" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: 'Tacos ' should be valid" << endl;
+    }
+
+
+    total++;
+    if (validDescription("\t\t") == false) {
+        cout << "PASS: Tab-only string" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Tab-only string should be invalid" << endl;
+    }
+
+
+    total++;
+    if (validDescription("A") == true) {
+        cout << "PASS: Single character" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Single character should be valid" << endl;
+    }
+
+    cout << "validDescription: " << passed << "/" << total << " tests passed\n" << endl;
+}
+
+
+void runCalcNewRankTests() {
+    cout << "=== Testing calcNewRank() ===" << endl;
+    int passed = 0;
+    int total = 0;
+
+
+    total++;
+    int result = calcNewRank(1500, 1500, 1.0);
+    if (result > 1500) {
+        cout << "PASS: Equal ranks, X wins  rank increased to " << result << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Equal ranks, X wins  expected increase, got " << result << endl;
+    }
+
+
+    total++;
+    result = calcNewRank(1500, 1500, 0.0);
+    if (result < 1500) {
+        cout << "PASS: Equal ranks, X loses rank decreased to " << result << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Equal ranks, X loses expected decrease, got " << result << endl;
+    }
+
+
+    total++;
+    result = calcNewRank(1500, 1500, 0.5);
+    if (result == 1500) {
+        cout << "PASS: Equal ranks, draw  rank unchanged at " << result << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Equal ranks, draw  expected 1500, got " << result << endl;
+    }
+
+
+    total++;
+    result = calcNewRank(-100, 1500, 1.0);
+    if (result == -100) {
+        cout << "PASS: Invalid negative RankX returns unchanged" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Invalid negative RankX should return -100, got " << result << endl;
+    }
+
+
+    total++;
+    result = calcNewRank(1500, -100, 1.0);
+    if (result == 1500) {
+        cout << "PASS: Invalid negative RankY returns unchanged RankX" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Invalid negative RankY should return 1500, got " << result << endl;
+    }
+
+
+    total++;
+    result = calcNewRank(1500, 1500, -0.5);
+    if (result == 1500) {
+        cout << "PASS: Invalid negative score returns unchanged" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Invalid negative score should return 1500, got " << result << endl;
+    }
+
+
+    total++;
+    result = calcNewRank(1500, 1500, 1.5);
+    if (result == 1500) {
+        cout << "PASS: Invalid score > 1 returns unchanged" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Invalid score > 1 should return 1500, got " << result << endl;
+    }
+
+
+    total++;
+    int highBeatsLow = calcNewRank(1800, 1200, 1.0);
+    int equalWin = calcNewRank(1500, 1500, 1.0);
+    if (highBeatsLow - 1800 < equalWin - 1500) {
+        cout << "PASS: Favorite winning gains less than equal matchup" << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Expected smaller gain for favorite winning" << endl;
+    }
+
+
+    total++;
+    result = calcNewRank(1, 2000, 0.0);
+    if (result >= 1) {
+        cout << "PASS: Rank stays at minimum 1, got " << result << endl;
+        passed++;
+    } else {
+        cout << "FAIL: Rank should not go below 1, got " << result << endl;
+    }
+
+    cout << "calcNewRank: " << passed << "/" << total << " tests passed\n" << endl;
+}
+
+
+void runReadRankingsTests() {
+    cout << "=== Testing readRankings() ===" << endl;
+    cout << "Note: Create test files to run these tests" << endl;
+
+    ItemRank rankings[10];
+    int count;
+
+    count = readRankings("nonexistent_file.txt", rankings, 10);
+    if (count == 0) {
+        cout << "PASS: Non-existent file returns 0" << endl;
+    } else {
+        cout << "FAIL: Non-existent file should return 0" << endl;
+    }
+
+    cout << "readRankings: manual verification needed with test files\n" << endl;
+}
+</script>
+
+<script type="text/x-code" id="src-1-test1h">
+#pragma once
+#include "ranking.h"
+
+void runValidDescriptionTests();
+void runReadRankingsTests();
+void runCalcNewRankTests();
+</script>
+
+<script type="text/x-code" id="src-2-test2cpp">
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <sstream>
+#include <cstdio>
+#include "test2.h"
+
+using std::cout;
+using std::cin;
+using std::cerr;
+using std::endl;
+using std::string;
+using std::getline;
+using std::ofstream;
+using std::stringstream;
+
+int readMenuChoice();
+
+int main()
+{
+   int choice = readMenuChoice();
+
+   if (choice == 1) {
+      runValidDescriptionTests();
+   }
+   else if (choice == 2) {
+      runCalcNewRankTests();
+   }
+   else if (choice == 3) {
+      runSortRankingsTests();
+   }
+   else if (choice == 4) {
+      runReadRankingsResizeTests();
+   }
+   else {
+      runValidDescriptionTests();
+      runCalcNewRankTests();
+      runSortRankingsTests();
+      runReadRankingsResizeTests();
+      cout << "All tests completed!" << endl;
+   }
+
+   return 0;
+}
+
+int readMenuChoice()
+{
+   while (true) {
+      cout << "=== Function Tester ===" << endl;
+      cout << "1. Test validDescription()" << endl;
+      cout << "2. Test calcNewRank()" << endl;
+      cout << "3. Test sortRankings()/quicksort" << endl;
+      cout << "4. Test readRankings() dynamic resize" << endl;
+      cout << "5. Run all automated tests" << endl;
+      cout << "Enter your choice: ";
+
+      string line;
+      if (!getline(cin, line)) {
+         if (cin.fail()) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+         }
+         cerr << "Error: unable to read input, try again" << endl;
+         continue;
+      }
+
+      int choice;
+      char extra;
+      stringstream ss(line);
+      if ((ss >> choice) && !(ss >> extra) && choice >= 1 && choice <= 5) {
+         return choice;
+      }
+
+      cerr << "Invalid choice. Enter 1 to 5." << endl;
+   }
+}
+
+void runValidDescriptionTests()
+{
+   cout << "=== Testing validDescription() ===" << endl;
+   int passed = 0;
+   int total = 0;
+
+   total++;
+   if (validDescription("Pizza") == true) {
+      cout << "PASS: Normal string 'Pizza'" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Normal string 'Pizza' should be valid" << endl;
+   }
+
+   total++;
+   if (validDescription("") == false) {
+      cout << "PASS: Empty string" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Empty string should be invalid" << endl;
+   }
+
+   total++;
+   if (validDescription("   ") == false) {
+      cout << "PASS: Whitespace-only string" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Whitespace-only string should be invalid" << endl;
+   }
+
+   total++;
+   if (validDescription(" Tacos ") == true) {
+      cout << "PASS: String with surrounding whitespace" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: ' Tacos ' should be valid" << endl;
+   }
+
+   cout << "validDescription: " << passed << "/" << total << " tests passed\n" << endl;
+}
+
+void runCalcNewRankTests()
+{
+   cout << "=== Testing calcNewRank() ===" << endl;
+   int passed = 0;
+   int total = 0;
+
+   total++;
+   int result = calcNewRank(1500, 1500, 1.0);
+   if (result > 1500) {
+      cout << "PASS: Equal ranks, X wins increases rank" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Equal ranks, X wins expected increase" << endl;
+   }
+
+   total++;
+   result = calcNewRank(1500, 1500, 0.0);
+   if (result < 1500) {
+      cout << "PASS: Equal ranks, X loses decreases rank" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Equal ranks, X loses expected decrease" << endl;
+   }
+
+   total++;
+   result = calcNewRank(1500, 1500, 0.5);
+   if (result == 1500) {
+      cout << "PASS: Equal ranks, draw leaves rank unchanged" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Equal ranks, draw expected unchanged" << endl;
+   }
+
+   total++;
+   result = calcNewRank(-100, 1500, 1.0);
+   if (result == -100) {
+      cout << "PASS: Invalid RankX returns unchanged" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Invalid RankX should return unchanged" << endl;
+   }
+
+   total++;
+   result = calcNewRank(1500, -100, 1.0);
+   if (result == 1500) {
+      cout << "PASS: Invalid RankY returns unchanged RankX" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Invalid RankY should return unchanged RankX" << endl;
+   }
+
+   cout << "calcNewRank: " << passed << "/" << total << " tests passed\n" << endl;
+}
+
+void runSortRankingsTests()
+{
+   cout << "=== Testing sortRankings()/quicksort ===" << endl;
+   int passed = 0;
+   int total = 0;
+
+   ItemRank rankings[6];
+   rankings[0] = {1500, " A"};
+   rankings[1] = {1200, " B"};
+   rankings[2] = {1800, " C"};
+   rankings[3] = {1200, " D"};
+   rankings[4] = {900, " E"};
+   rankings[5] = {2100, " F"};
+
+   sortRankings(rankings, 6);
+
+   total++;
+   bool ascending = true;
+   for (int i = 1; i < 6; i++) {
+      if (rankings[i - 1].rank > rankings[i].rank) {
+         ascending = false;
+      }
+   }
+   if (ascending) {
+      cout << "PASS: Rankings sorted ascending by rank" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Rankings not sorted ascending" << endl;
+   }
+
+   total++;
+   if (rankings[0].rank == 900 && rankings[5].rank == 2100) {
+      cout << "PASS: Lowest/highest ranks placed correctly" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Lowest/highest ranks placed incorrectly" << endl;
+   }
+
+   cout << "sortRankings: " << passed << "/" << total << " tests passed\n" << endl;
+}
+
+void runReadRankingsResizeTests()
+{
+   cout << "=== Testing readRankings() dynamic resize ===" << endl;
+   int passed = 0;
+   int total = 0;
+
+   string filename = "lab2_test_rankings_tmp.txt";
+   ofstream wfile(filename);
+   for (int i = 1; i <= 25; i++) {
+      wfile << (1000 + i) << " Item" << i << endl;
+   }
+   wfile.close();
+
+   int capacity = 10;
+   ItemRank *rankings = new ItemRank[capacity];
+   int count = readRankings(filename, rankings, capacity);
+
+   total++;
+   if (count == 25) {
+      cout << "PASS: Read all 25 items" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Expected 25 items, got " << count << endl;
+   }
+
+   total++;
+   if (capacity == 40) {
+      cout << "PASS: Capacity doubled as expected (10 -> 20 -> 40)" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Expected capacity 40, got " << capacity << endl;
+   }
+
+   total++;
+   if (count > 0 && rankings[0].rank == 1001 && rankings[24].rank == 1025) {
+      cout << "PASS: Parsed rank values are correct" << endl;
+      passed++;
+   }
+   else {
+      cout << "FAIL: Parsed rank values incorrect" << endl;
+   }
+
+   delete [] rankings;
+   std::remove(filename.c_str());
+
+   cout << "readRankings resize: " << passed << "/" << total << " tests passed\n" << endl;
+}
+</script>
+
+<script type="text/x-code" id="src-2-test2h">
+#pragma once
+#include "ranking.h"
+
+void runValidDescriptionTests();
+void runCalcNewRankTests();
+void runSortRankingsTests();
+void runReadRankingsResizeTests();
+</script>
+
+<script type="text/x-code" id="src-3-test3cpp">
+#include "test3.h"
+#include <iostream>
+using std::cout;
+using std::endl;
+using std::string;
+
+int main() {
+   cout << "Running tests..." << endl << endl;
+
+   int passed = 0;
+   int total  = 0;
+
+   auto run = [&](string name, bool result) {
+      total++;
+      if (result) {
+         passed++;
+         cout << "PASS: " << name << endl;
+      } else {
+         cout << "FAIL: " << name << endl;
+      }
+   };
+
+   run("testInitList", testInitList());
+   run("testInsertBack", testInsertBack());
+   run("testRemoveFront", testRemoveFront());
+   run("testGetNthItem", testGetNthItem());
+   run("testValidDescription", testValidDescription());
+   run("testDeallocate", testDeallocate());
+   run("testCalcNewRank", testCalcNewRank());
+   run("testMerge", testMerge());
+   run("testMsortRanks", testMsortRanks());
+
+   cout << endl;
+   cout << passed << "/" << total << " tests passed." << endl;
+
+   return 0;
+}
+
+ItemRank* makeNode(int rank, string desc) {
+   ItemRank* node = new ItemRank;
+   node->rank = rank;
+   node->description = desc;
+   node->next = nullptr;
+   node->prev = nullptr;
+   return node;
+}
+
+void buildList(ItemList &list, int n) {
+   initList(list);
+   for (int i = 0; i < n; i++) {
+      insertBack(list, makeNode(1000, "Item"));
+   }
+}
+
+bool testInitList() {
+   ItemList list;
+   initList(list);
+
+   if (list.front != nullptr) {
+      return false;
+   } else if (list.back != nullptr) {
+      return false;
+   } else if (list.size != 0) {
+      return false;
+   }
+
+   return true;
+}
+
+bool testInsertBack() {
+   ItemList list;
+   initList(list);
+
+   if (insertBack(list, nullptr)) {
+      return false;
+   } else if (list.size != 0) {
+      return false;
+   }
+
+   ItemRank* a = makeNode(100, "Apple");
+   if (!insertBack(list, a)) {
+      return false;
+   } else if (list.size != 1) {
+      return false;
+   } else if (list.front != a) {
+      return false;
+   } else if (list.back != a) {
+      return false;
+   } else if (a->prev != nullptr) {
+      return false;
+   } else if (a->next != nullptr) {
+      return false;
+   }
+
+   ItemRank* b = makeNode(200, "Banana");
+   if (!insertBack(list, b)) {
+      return false;
+   } else if (list.size != 2) {
+      return false;
+   } else if (list.front != a) {
+      return false;
+   } else if (list.back != b) {
+      return false;
+   } else if (a->next != b) {
+      return false;
+   } else if (b->prev != a) {
+      return false;
+   } else if (b->next != nullptr) {
+      return false;
+   }
+
+   deallocate(list);
+   return true;
+}
+
+bool testRemoveFront() {
+   ItemList list;
+   initList(list);
+
+   if (removeFront(list) != nullptr) {
+      return false;
+   }
+
+   ItemRank* a = makeNode(10, "Alpha");
+   ItemRank* b = makeNode(20, "Beta");
+   insertBack(list, a);
+   insertBack(list, b);
+
+   ItemRank* got = removeFront(list);
+   if (got != a) {
+      return false;
+   } else if (list.size != 1) {
+      return false;
+   } else if (list.front != b) {
+      return false;
+   } else if (b->prev != nullptr) {
+      return false;
+   }
+   delete got;
+
+   got = removeFront(list);
+   if (got != b) {
+      return false;
+   } else if (list.size != 0) {
+      return false;
+   } else if (list.front != nullptr) {
+      return false;
+   } else if (list.back != nullptr) {
+      return false;
+   }
+   delete got;
+
+   return true;
+}
+
+bool testGetNthItem() {
+   ItemList list;
+   initList(list);
+
+   ItemRank* a = makeNode(10, "A");
+   ItemRank* b = makeNode(20, "B");
+   ItemRank* c = makeNode(30, "C");
+   insertBack(list, a);
+   insertBack(list, b);
+   insertBack(list, c);
+
+   if (getNthItem(list, 1) != a) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 2) != b) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 3) != c) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 0) != nullptr) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 4) != nullptr) {
+      deallocate(list);
+      return false;
+   }
+
+   deallocate(list);
+   return true;
+}
+
+bool testValidDescription() {
+   if (!validDescription("hello")) {
+      return false;
+   } else if (!validDescription("  hi  ")) {
+      return false;
+   } else if (!validDescription("a")) {
+      return false;
+   } else if (!validDescription("a")) {
+      return false;
+   } else if (validDescription("")) {
+      return false;
+   } else if (validDescription("   ")) {
+      return false;
+   } else if (validDescription("\t\t")) {
+      return false;
+   } else if (validDescription("  \t  ")) {
+      return false;
+   }
+
+   return true;
+}
+
+bool testDeallocate() {
+   ItemList list;
+   buildList(list, 3);
+
+   deallocate(list);
+
+   if (list.front != nullptr) {
+      return false;
+   } else if (list.back != nullptr) {
+      return false;
+   } else if (list.size != 0) {
+      return false;
+   }
+
+   deallocate(list);
+
+   return true;
+}
+
+bool testCalcNewRank() {
+   if (calcNewRank(0, 100, 1.0f) != 0) {
+      return false;
+   } else if (calcNewRank(100, 0, 1.0f) != 100) {
+      return false;
+   } else if (calcNewRank(100, 100, 0.3f) != 100) {
+      return false;
+   }
+
+   int afterWin = calcNewRank(1000, 1000, 1.0f);
+   if (afterWin <= 1000) {
+      return false;
+   }
+
+   int afterLoss = calcNewRank(1000, 1000, 0.0f);
+   if (afterLoss >= 1000) {
+      return false;
+   }
+
+   int afterDraw = calcNewRank(1000, 1000, 0.5f);
+   if (afterDraw != 1000) {
+      return false;
+   }
+
+   int floored = calcNewRank(1, 9999, 0.0f);
+   if (floored < 1) {
+      return false;
+   }
+
+   return true;
+}
+
+bool testMerge() {
+   ItemList src1, src2, dest;
+   initList(src1);
+   initList(src2);
+   initList(dest);
+
+   insertBack(src1, makeNode(10, "A"));
+   insertBack(src1, makeNode(30, "C"));
+   insertBack(src1, makeNode(50, "E"));
+   insertBack(src2, makeNode(20, "B"));
+   insertBack(src2, makeNode(40, "D"));
+   insertBack(src2, makeNode(60, "F"));
+
+   if (!merge(src1, src2, dest)) {
+      return false;
+   } else if (src1.size != 0) {
+      deallocate(dest);
+      return false;
+   } else if (src2.size != 0) {
+      deallocate(dest);
+      return false;
+   } else if (dest.size != 6) {
+      deallocate(dest);
+      return false;
+   }
+
+   int expected[] = {10, 20, 30, 40, 50, 60};
+   ItemRank* curr = dest.front;
+   for (int i = 0; i < 6; i++) {
+      if (curr == nullptr) {
+         deallocate(dest);
+         return false;
+      } else if (curr->rank != expected[i]) {
+         deallocate(dest);
+         return false;
+      }
+      curr = curr->next;
+   }
+
+   deallocate(dest);
+   return true;
+}
+
+bool testMsortRanks() {
+   ItemList list;
+
+   initList(list);
+   insertBack(list, makeNode(10, "A"));
+   insertBack(list, makeNode(20, "B"));
+   insertBack(list, makeNode(30, "C"));
+   msortRanks(list);
+   if (getNthItem(list, 1)->rank != 10) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 2)->rank != 20) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 3)->rank != 30) {
+      deallocate(list);
+      return false;
+   }
+   deallocate(list);
+
+   initList(list);
+   insertBack(list, makeNode(30, "C"));
+   insertBack(list, makeNode(20, "B"));
+   insertBack(list, makeNode(10, "A"));
+   msortRanks(list);
+   if (getNthItem(list, 1)->rank != 10) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 2)->rank != 20) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 3)->rank != 30) {
+      deallocate(list);
+      return false;
+   }
+   deallocate(list);
+
+   initList(list);
+   insertBack(list, makeNode(20, "B"));
+   insertBack(list, makeNode(10, "A"));
+   insertBack(list, makeNode(20, "B2"));
+   insertBack(list, makeNode(5, "Z"));
+   msortRanks(list);
+   if (list.size != 4) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 1)->rank != 5) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 2)->rank != 10) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 3)->rank != 20) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 4)->rank != 20) {
+      deallocate(list);
+      return false;
+   }
+   deallocate(list);
+
+   initList(list);
+   insertBack(list, makeNode(42, "Solo"));
+   msortRanks(list);
+   if (list.size != 1) {
+      deallocate(list);
+      return false;
+   } else if (getNthItem(list, 1)->rank != 42) {
+      deallocate(list);
+      return false;
+   }
+   deallocate(list);
+
+   initList(list);
+   msortRanks(list);
+   if (list.size != 0) {
+      return false;
+   }
+
+   return true;
+}
+</script>
+
+<script type="text/x-code" id="src-3-test3h">
+#pragma once
+#include "ranking.h"
+#include <string>
+
+void buildList(ItemList &list, int n);
+
+ItemRank* makeNode(int rank, std::string desc);
+
+bool testInitList();
+bool testInsertBack();
+bool testRemoveFront();
+bool testGetNthItem();
+bool testValidDescription();
+bool testDeallocate();
+bool testCalcNewRank();
+bool testMerge();
+bool testMsortRanks();
+</script>
+
+<script type="text/x-code" id="src-4-test4cpp">
+#include "test4.h"
+#include <cstdio>
+#include <fstream>
+#include <iostream>
+using std::cout;
+using std::endl;
+using std::ifstream;
+using std::ofstream;
+using std::string;
+
+class testableBuglist : public buglist {
+   public:
+      int count() const;
+      string frontName() const;
+      string backName() const;
+      string nextName(string name);
+      string prevName(string name);
+      bool hasName(string name);
+      bool isWellFormed() const;
+      bool isSortedByName() const;
+};
+
+void runTest(string name, bool result, int &passed, int &total);
+string readFileText(string filename);
+
+int main()
+{
+   cout << "Running tests..." << endl << endl;
+
+   int passed = 0;
+   int total = 0;
+
+   runTest("testConstructor", testConstructor(), passed, total);
+   runTest("testInsertSorted", testInsertSorted(), passed, total);
+   runTest("testDuplicateInsert", testDuplicateInsert(), passed, total);
+   runTest("testLookup", testLookup(), passed, total);
+   runTest("testRemove", testRemove(), passed, total);
+   runTest("testCopyConstructor", testCopyConstructor(), passed, total);
+   runTest("testPrintFunctions", testPrintFunctions(), passed, total);
+
+   cout << endl;
+   cout << passed << "/" << total << " tests passed." << endl;
+
+   return 0;
+}
+
+int testableBuglist::count() const
+{
+   return numBugs;
+}
+
+string testableBuglist::frontName() const
+{
+   if (!front) {
+      return "";
+   }
+   return front->name;
+}
+
+string testableBuglist::backName() const
+{
+   if (!back) {
+      return "";
+   }
+   return back->name;
+}
+
+string testableBuglist::nextName(string name)
+{
+   bug* curr = getByName(name);
+   if (!curr || !curr->next) {
+      return "";
+   }
+   return curr->next->name;
+}
+
+string testableBuglist::prevName(string name)
+{
+   bug* curr = getByName(name);
+   if (!curr || !curr->prev) {
+      return "";
+   }
+   return curr->prev->name;
+}
+
+bool testableBuglist::hasName(string name)
+{
+   return getByName(name) != nullptr;
+}
+
+bool testableBuglist::isWellFormed() const
+{
+   if (numBugs == 0) {
+      return front == nullptr && back == nullptr;
+   }
+
+   if (!front || !back) {
+      return false;
+   }
+
+   if (front->prev != nullptr) {
+      return false;
+   }
+
+   if (back->next != nullptr) {
+      return false;
+   }
+
+   int seen = 0;
+   bug* prevBug = nullptr;
+   bug* curr = front;
+
+   while (curr) {
+      if (curr->prev != prevBug) {
+         return false;
+      }
+      prevBug = curr;
+      curr = curr->next;
+      seen++;
+   }
+
+   if (prevBug != back) {
+      return false;
+   }
+
+   return seen == numBugs;
+}
+
+bool testableBuglist::isSortedByName() const
+{
+   bug* curr = front;
+   while (curr && curr->next) {
+      if (curr->name > curr->next->name) {
+         return false;
+      }
+      curr = curr->next;
+   }
+   return true;
+}
+
+void runTest(string name, bool result, int &passed, int &total)
+{
+   total++;
+   if (result) {
+      passed++;
+      cout << "PASS: " << name << endl;
+   } else {
+      cout << "FAIL: " << name << endl;
+   }
+}
+
+string readFileText(string filename)
+{
+   ifstream inFile(filename);
+   string contents;
+   string line;
+
+   while (getline(inFile, line)) {
+      contents += line;
+      if (!inFile.eof()) {
+         contents += "\n";
+      }
+   }
+
+   return contents;
+}
+
+bool testConstructor()
+{
+   testableBuglist list;
+
+   if (list.count() != 0) {
+      return false;
+   }
+
+   if (!list.isWellFormed()) {
+      return false;
+   }
+
+   if (list.frontName() != "") {
+      return false;
+   }
+
+   if (list.backName() != "") {
+      return false;
+   }
+
+   return true;
+}
+
+bool testInsertSorted()
+{
+   testableBuglist list;
+
+   if (!list.insert("Zulu", "last alphabetically", "z.cpp")) {
+      return false;
+   }
+
+   if (!list.insert("Alpha", "first alphabetically", "a.cpp")) {
+      return false;
+   }
+
+   if (!list.insert("Mango", "middle alphabetically", "m.cpp")) {
+      return false;
+   }
+
+   if (list.count() != 3) {
+      return false;
+   }
+
+   if (!list.isWellFormed()) {
+      return false;
+   }
+
+   if (!list.isSortedByName()) {
+      return false;
+   }
+
+   if (list.frontName() != "Alpha") {
+      return false;
+   }
+
+   if (list.backName() != "Zulu") {
+      return false;
+   }
+
+   if (list.nextName("Alpha") != "Mango") {
+      return false;
+   }
+
+   if (list.prevName("Zulu") != "Mango") {
+      return false;
+   }
+
+   return true;
+}
+
+bool testDuplicateInsert()
+{
+   testableBuglist list;
+
+   if (!list.insert("ParserBug", "first report", "parser.cpp")) {
+      return false;
+   }
+
+   if (list.insert("ParserBug", "duplicate report", "parser.cpp")) {
+      return false;
+   }
+
+   if (!list.insert("ParserBug", "same name, different file", "scanner.cpp")) {
+      return false;
+   }
+
+   if (list.count() != 2) {
+      return false;
+   }
+
+   if (!list.isWellFormed()) {
+      return false;
+   }
+
+   if (!list.isSortedByName()) {
+      return false;
+   }
+
+   return true;
+}
+
+bool testLookup()
+{
+   testableBuglist list;
+   string desc;
+   string file;
+
+   list.insert("MemoryLeak", "missing delete", "memory.cpp");
+   list.insert("NullCheck", "null pointer not checked", "main.cpp");
+
+   if (!list.lookup("MemoryLeak", desc, file)) {
+      return false;
+   }
+
+   if (desc != "missing delete") {
+      return false;
+   }
+
+   if (file != "memory.cpp") {
+      return false;
+   }
+
+   if (list.lookup("NotThere", desc, file)) {
+      return false;
+   }
+
+   return true;
+}
+
+bool testRemove()
+{
+   testableBuglist list;
+
+   list.insert("Bravo", "middle item", "b.cpp");
+   list.insert("Alpha", "front item", "a.cpp");
+   list.insert("Charlie", "back item", "c.cpp");
+
+   if (!list.remove("Bravo")) {
+      return false;
+   }
+
+   if (list.count() != 2) {
+      return false;
+   }
+
+   if (!list.isWellFormed()) {
+      return false;
+   }
+
+   if (list.nextName("Alpha") != "Charlie") {
+      return false;
+   }
+
+   if (!list.remove("Alpha")) {
+      return false;
+   }
+
+   if (list.frontName() != "Charlie") {
+      return false;
+   }
+
+   if (list.backName() != "Charlie") {
+      return false;
+   }
+
+   if (!list.isWellFormed()) {
+      return false;
+   }
+
+   if (!list.remove("Charlie")) {
+      return false;
+   }
+
+   if (list.count() != 0) {
+      return false;
+   }
+
+   if (!list.isWellFormed()) {
+      return false;
+   }
+
+   if (list.remove("GhostBug")) {
+      return false;
+   }
+
+   return true;
+}
+
+bool testCopyConstructor()
+{
+   testableBuglist original;
+   original.insert("Alpha", "first", "a.cpp");
+   original.insert("Charlie", "third", "c.cpp");
+   original.insert("Bravo", "second", "b.cpp");
+
+   testableBuglist copy(original);
+   string desc;
+   string file;
+
+   if (copy.count() != 3) {
+      return false;
+   }
+
+   if (!copy.isWellFormed()) {
+      return false;
+   }
+
+   if (!copy.isSortedByName()) {
+      return false;
+   }
+
+   if (!copy.lookup("Bravo", desc, file)) {
+      return false;
+   }
+
+   if (desc != "second" || file != "b.cpp") {
+      return false;
+   }
+
+   original.remove("Alpha");
+   original.insert("Delta", "new item", "d.cpp");
+
+   if (!copy.lookup("Alpha", desc, file)) {
+      return false;
+   }
+
+   if (copy.lookup("Delta", desc, file)) {
+      return false;
+   }
+
+   return true;
+}
+
+bool testPrintFunctions()
+{
+   testableBuglist list;
+   list.insert("Beta", "second bug", "util.cpp");
+   list.insert("Alpha", "first bug", "main.cpp");
+   list.insert("Gamma", "third bug", "main.cpp");
+
+   string filename = "test4_output.txt";
+   ofstream outFile(filename);
+   std::streambuf* oldBuffer = cout.rdbuf(outFile.rdbuf());
+
+   list.prtBug("Solo", "one bug", "solo.cpp");
+   cout.rdbuf(oldBuffer);
+   outFile.close();
+   string bugOutput = readFileText(filename);
+
+   outFile.open(filename);
+   oldBuffer = cout.rdbuf(outFile.rdbuf());
+   list.prtAll();
+   cout.rdbuf(oldBuffer);
+   outFile.close();
+   string allOutput = readFileText(filename);
+
+   outFile.open(filename);
+   oldBuffer = cout.rdbuf(outFile.rdbuf());
+   list.prtFile("main.cpp");
+   cout.rdbuf(oldBuffer);
+   outFile.close();
+   string fileOutput = readFileText(filename);
+
+   outFile.open(filename);
+   oldBuffer = cout.rdbuf(outFile.rdbuf());
+   list.prtFile("missing.cpp");
+   cout.rdbuf(oldBuffer);
+   outFile.close();
+   string missingFileOutput = readFileText(filename);
+
+   if (bugOutput != "Solo(solo.cpp): one bug") {
+      return false;
+   }
+
+   if (allOutput != "   Alpha(main.cpp): first bug\n"
+                    "   Beta(util.cpp): second bug\n"
+                    "   Gamma(main.cpp): third bug\n") {
+      return false;
+   }
+
+   if (fileOutput != "   Alpha(main.cpp): first bug\n"
+                     "   Gamma(main.cpp): third bug\n") {
+      return false;
+   }
+
+   if (missingFileOutput != "") {
+      return false;
+   }
+
+   remove(filename.c_str());
+   return true;
+}
+</script>
+
+<script type="text/x-code" id="src-4-test4h">
+#pragma once
+#include "buglist.h"
+
+bool testConstructor();
+bool testInsertSorted();
+bool testDuplicateInsert();
+bool testLookup();
+bool testRemove();
+bool testCopyConstructor();
+bool testPrintFunctions();
+</script>
+
+<script type="text/x-code" id="src-5-test5cpp">
+#include "test5.h"
+#include <iostream>
+using std::cout;
+using std::cerr;
+using std::endl;
+using std::string;
+
+int main(int, char*[])
+{
+   debugtree b;
+
+   cout << "\nCHECK #1" << endl;
+   b.insert("bug1", "the first bug inserted", "somefile");
+   b.showRoot();
+   int errs = b.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Looks ok so far" << endl;
+   }
+
+   cout << "\nCHECK #2" << endl;
+   b.insert("bug2", "the second bug inserted", "anotherfile");
+   b.showRoot();
+   errs = b.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Looks ok so far" << endl;
+   }
+
+   cout << "\nCHECK #3" << endl;
+   b.insert("anotherbug", "the third bug inserted", "somefile");
+   b.showRoot();
+   errs = b.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Looks ok so far" << endl;
+   }
+
+   cout << "\nCHECK #4" << endl;
+   b.prtAll();
+
+
+   cout << "\nCHECK #5" << endl;
+   string checks[7] = { "anotherbug", "bug1", "bug2", "aaa", "bug", "bug11", "ccc" };
+   for (int i = 0; i < 7; i++) {
+       cout << "\nTrying a search for " << checks[i] << endl;
+       string d, f;
+       if (b.lookup(checks[i], d, f)) {
+          cout << "found desc " << d << ", file " << f << endl;
+       } else {
+          cout << "No match found" << endl;
+       }
+   }
+
+   cout << "\nCHECK #6" << endl;
+   for (int i = 0; i < 4; i++) {
+       cout << "\nBugs matching file " << checks[i] << endl;
+       b.prtFile(checks[i]);
+   }
+
+   cout << "\nCHECK #7" << endl;
+   for (int i = 0; i < 3; i++) {
+       cout << "\nTrying to insert a duplicate name: " << checks[i] << endl;
+       if (b.insert(checks[i], "should not insert this case", "xfile")) {
+          cout << "Insert incorrectly thinks that should  have worked" << endl;
+       } else {
+          cout << "Insert correctly flagged that as an error" << endl;
+       }
+   }
+
+   cout << "\nCHECK #8" << endl;
+   b.showRoot();
+   errs = b.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Structure looks ok" << endl;
+   }
+
+   cout << "\nCHECK #9" << endl;
+   b.prtAll();
+}
+
+void debugtree::showRoot()
+{
+   if (root) {
+      cout << "Root node  is: ";
+      prtBug(root->name, root->desc, root->file);
+      cout << endl;
+   } else {
+      cout << "Root is null" << endl;
+   }
+}
+
+int debugtree::countNodes(bug* t)
+{
+   if (t) {
+      return (countNodes(t->left) + countNodes(t->right) + 1);
+   } else {
+      return 0;
+   }
+}
+
+int debugtree::checkStructure(bug* n, string minname, string maxname)
+{
+   if (n == nullptr) {
+      return 0;
+   }
+
+   int numErrors = 0;
+
+   if ((minname == "") && (maxname == "")) {
+      int count = countNodes(root);
+      if (count != numBugs) {
+         numErrors++;
+         cerr << "Error: numBugs (" << numBugs << ") != count of nodes (";
+         cerr << count << ")" << endl;
+      }
+   }
+
+   if ((minname != "") && (n->name < minname)) {
+      cerr << "Error: bug name " << n->name << " < " << minname;
+      cerr << ", appears to be in wrong subtree" << endl;
+      numErrors++;
+   }
+   if ((maxname != "") && (n->name >= maxname)) {
+      cerr << "Error: bug name " << n->name << " >= " << maxname;
+      cerr << ", appears to be in wrong subtree" << endl;
+      numErrors++;
+   }
+
+   numErrors += checkStructure(n->left, minname, n->name);
+   numErrors += checkStructure(n->right, n->name, maxname);
+
+   return numErrors;
+}
+</script>
+
+<script type="text/x-code" id="src-5-test5h">
+#pragma once
+#include "bugtree.h"
+
+class debugtree: public bugtree {
+   public:
+      void showRoot();
+      int countNodes(bug* n = nullptr);
+      int checkStructure(bug* n = nullptr, string minname = "", string maxname = "");
+};
+</script>
+
+<script type="text/x-code" id="src-b-testbcpp">
+#include "testb.h"
+
+int main()
+{
+   debugtree b, b2;
+
+   cout << "==== INITIAL TREE STRUCTURE ====" << endl;
+   b.insert("mmm", "inserted 1st", "f6");
+   b.insert("hhh", "inserted 2nd", "f4");
+   b.insert("ddd", "inserted 3rd", "f1");
+   b.insert("fff", "inserted 4th", "f3");
+   b.insert("sss", "inserted 5th", "f7");
+   b.insert("jjj", "inserted 6th", "f5");
+   b.insert("vvv", "inserted 7th", "f10");
+   b.insert("zzz", "inserted 8th", "f11");
+   b.insert("eee", "inserted 9th", "f2");
+   b.insert("uuu", "inserted 10th", "f9");
+   b.insert("ttt", "inserted 11th", "f8");
+   b.prtAll();
+
+   cout << "\nCHECK #1: assigning b to b2, checking b2" << endl;
+   b2 = b;
+   b2.showRoot();
+   int errs = b2.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Structure looks ok" << endl;
+   }
+   b2.prtAll();
+
+   cout << "\nCHECK #2: try removing a node with no children, jjj" << endl;
+   if (!b.remove("jjj")) {
+      cout << "Error: says remove failed, it should have worked" << endl;
+   }
+   b.showRoot();
+   errs = b.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Structure looks ok" << endl;
+   }
+   b.prtAll();
+
+   cout << "\nCHECK #3: try removing a node with only a right child, ddd" << endl;
+   if (!b.remove("ddd")) {
+      cout << "Error: says remove failed, it should have worked" << endl;
+   }
+   b.showRoot();
+   errs = b.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Structure looks ok" << endl;
+   }
+   b.prtAll();
+
+   cout << "\nCHECK #4: try removing a node with two children, root mmm" << endl;
+   if (!b.remove("mmm")) {
+      cout << "Error: says remove failed, it should have worked" << endl;
+   }
+   b.showRoot();
+   errs = b.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Structure looks ok" << endl;
+   }
+   b.prtAll();
+
+   cout << "\nCHECK #5: try removing a node with only a left child, hhh" << endl;
+   if (!b.remove("hhh")) {
+      cout << "Error: says remove failed, it should have worked" << endl;
+   }
+   b.showRoot();
+   errs = b.checkStructure();
+   if (errs) {
+      cerr << "Errors (" << errs << ") detected!" << endl;
+   } else {
+      cout << "Structure looks ok" << endl;
+   }
+   b.prtAll();
+
+   cout << "\nNow just destructors" << endl;
+}
+
+void debugtree::showRoot()
+{
+   if (root) {
+      cout << "Root node  is: ";
+      prtBug(root->name, root->desc, root->file);
+      cout << endl;
+   } else {
+      cout << "Root is null" << endl;
+   }
+}
+
+int debugtree::countNodes(bug* t)
+{
+   if (t) {
+      return (countNodes(t->left) + countNodes(t->right) + 1);
+   } else {
+      return 0;
+   }
+}
+
+int debugtree::checkStructure(bug* n, string minname, string maxname)
+{
+   if (n == nullptr) {
+      return 0;
+   }
+
+   int numErrors = 0;
+
+   if ((minname == "") && (maxname == "")) {
+      int count = countNodes(root);
+      if (count != numBugs) {
+         numErrors++;
+         cerr << "Error: numBugs (" << numBugs << ") != count of nodes (";
+         cerr << count << ")" << endl;
+      }
+   }
+
+   if ((minname != "") && (n->name < minname)) {
+      cerr << "Error: bug name " << n->name << " < " << minname;
+      cerr << ", appears to be in wrong subtree" << endl;
+      numErrors++;
+   }
+   if ((maxname != "") && (n->name >= maxname)) {
+      cerr << "Error: bug name " << n->name << " >= " << maxname;
+      cerr << ", appears to be in wrong subtree" << endl;
+      numErrors++;
+   }
+
+   numErrors += checkStructure(n->left, minname, n->name);
+   numErrors += checkStructure(n->right, n->name, maxname);
+
+   return numErrors;
+}
+</script>
+
+<script type="text/x-code" id="src-b-testbh">
+#pragma once
+#include "bugtree.h"
+
+class debugtree: public bugtree {
+   public:
+      void showRoot();
+      int countNodes(bug* n = nullptr);
+      int checkStructure(bug* n = nullptr, string minname = "", string maxname = "");
+};
+</script>
+
+<!-- ── JS ── -->
+<script>
+  // populate code blocks from inert script tags
+  document.querySelectorAll('code[id]').forEach(el => {
+    const src = document.getElementById('src-' + el.id);
+    if (src) el.textContent = src.textContent.replace(/^\n/, '');
+  });
+
+  // lab navbar switching
+  document.querySelectorAll('#lab-nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#lab-nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.lab-section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('lab-' + btn.dataset.lab).classList.add('active');
+    });
+  });
+
+  // file tab switching within a lab
+  document.querySelectorAll('.file-tabs').forEach(tabGroup => {
+    tabGroup.querySelectorAll('.file-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const group = tabGroup.dataset.group;
+        tabGroup.querySelectorAll('.file-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.file-pane').forEach(p => {
+          p.classList.remove('active');
+        });
+        document.getElementById('fp-' + tab.dataset.file).classList.add('active');
+      });
+    });
+  });
+
+  // copy to clipboard
+  function copyCode(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  }
+
+  // download single file
+  function dlCode(id, filename) {
+    const text = document.getElementById(id).textContent;
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+
+</body>
+</html>
